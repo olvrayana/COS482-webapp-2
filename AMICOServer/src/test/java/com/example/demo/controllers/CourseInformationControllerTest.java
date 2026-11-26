@@ -394,6 +394,19 @@ class CourseInformationControllerTest {
         assertEquals("HTML/CourseInformation/course", controller.course(model, NOME_INTERNO));
     }
 
+    @Test
+    void paginaDoCurso_mostraAsDatasNoFormatoDiaMesAno() {
+        // 31/01/2019 e 30/07/2019, como em CT-INSC-09 (issue #9)
+        when(curso.getStartDate()).thenReturn(java.sql.Date.valueOf("2019-01-31"));
+        when(curso.getEndDate()).thenReturn(java.sql.Date.valueOf("2019-07-30"));
+        Model pagina = new ExtendedModelMap();
+
+        controller.course(pagina, NOME_INTERNO);
+
+        assertEquals("31-01-2019", pagina.asMap().get("startDateString"));
+        assertEquals("30-07-2019", pagina.asMap().get("endDateString"));
+    }
+
     // ---------- disciplinas e habilidades: subjects() e skills() ----------
 
     @Test

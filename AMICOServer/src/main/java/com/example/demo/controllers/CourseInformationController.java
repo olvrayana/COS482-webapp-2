@@ -57,7 +57,7 @@ public class CourseInformationController {
 		model.addAttribute("courseName", course.getName());
 		model.addAttribute("courseDescription", course.getCourseDescription());
 
-		SimpleDateFormat dateFormat = new SimpleDateFormat("dd-mm-yyyy");
+		SimpleDateFormat dateFormat = new SimpleDateFormat("dd-MM-yyyy");
 		String startDateString = dateFormat.format(course.getStartDate());
 		String endDateString = dateFormat.format(course.getEndDate());
 
