@@ -1,5 +1,6 @@
 package com.example.demo.controllers;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -8,22 +9,31 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
+import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.ui.ExtendedModelMap;
 import org.springframework.ui.Model;
 import org.springframework.web.servlet.view.RedirectView;
 
 import com.example.demo.course.Course;
 import com.example.demo.course.CourseRepository;
+import com.example.demo.course.CourseService;
+import com.example.demo.skill.Skill;
+import com.example.demo.subject.Subject;
 import com.example.demo.user.SessionUserComponent;
 import com.example.demo.user.User;
 import com.example.demo.user.UserRepository;
@@ -53,6 +63,9 @@ class CourseInformationControllerTest {
 
     @Mock
     private SessionUserComponent sessionUserComponent;
+
+    @Mock
+    private CourseService courseService;
 
     @InjectMocks
     private CourseInformationController controller;
@@ -207,6 +220,27 @@ class CourseInformationControllerTest {
     }
 
     @Test
+    @SuppressWarnings({ "rawtypes", "unchecked" })
+    void listasVaziasImutaveis_inscreveSemAlterarAsListasOriginais() {
+        // Curso e usuário sem histórico podem devolver listas vazias imutáveis.
+        // O método deve criar listas novas em vez de adicionar nas originais.
+        usuarioLogado();
+        when(curso.getInscribedUsers()).thenReturn(Collections.<User>emptyList());
+        when(usuario.getInscribedCourses()).thenReturn(Collections.<Course>emptyList());
+        when(usuario.getCompletedCourses()).thenReturn(Collections.<Course>emptyList());
+
+        RedirectView resposta = inscrever();
+
+        assertEquals("/profile/ana", resposta.getUrl());
+        ArgumentCaptor<List> cursos = ArgumentCaptor.forClass(List.class);
+        verify(usuario).setInscribedCourses(cursos.capture());
+        assertEquals(Arrays.asList(curso), cursos.getValue());
+        ArgumentCaptor<List> inscritos = ArgumentCaptor.forClass(List.class);
+        verify(curso).setInscribedUsers(inscritos.capture());
+        assertEquals(Arrays.asList(usuario), inscritos.getValue());
+    }
+
+    @Test
     void usuarioComOutrasInscricoes_mantemAsAnterioresEAdicionaOCursoNoFim() {
         usuarioLogado();
         Course outro = cursoComId(2L);
@@ -327,6 +361,101 @@ class CourseInformationControllerTest {
 
         assertEquals(Boolean.TRUE, primeiraVisita.asMap().get("error"));
         assertEquals(Boolean.FALSE, segundaVisita.asMap().get("error"));
+    }
+
+    // ---------- página do curso: course() ----------
+
+    @Test
+    void paginaDoCurso_mostraOsDadosDoCurso() {
+        when(curso.getName()).thenReturn("Java Básico");
+        when(curso.getCourseDescription()).thenReturn("Curso de Java");
+        when(curso.getOriginalName()).thenReturn("java.jpg");
+
+        Model pagina = paginaDoCurso();
+
+        assertEquals("Java Básico", pagina.asMap().get("courseName"));
+        assertEquals("Curso de Java", pagina.asMap().get("courseDescription"));
+        assertEquals("java.jpg", pagina.asMap().get("urlImage"));
+        assertEquals(1L, pagina.asMap().get("courseID"));
+    }
+
+    @Test
+    void paginaDoCurso_semInscricaoAntes_naoMostraErro() {
+        Model pagina = paginaDoCurso();
+
+        assertEquals(Boolean.FALSE, pagina.asMap().get("error"));
+    }
+
+    @Test
+    void paginaDoCurso_devolveATemplateDoCurso() {
+        when(curso.getStartDate()).thenReturn(new java.sql.Date(0L));
+        when(curso.getEndDate()).thenReturn(new java.sql.Date(0L));
+
+        assertEquals("HTML/CourseInformation/course", controller.course(model, NOME_INTERNO));
+    }
+
+    // ---------- disciplinas e habilidades: subjects() e skills() ----------
+
+    @Test
+    void disciplinasDoCurso_listaAsDisciplinasEDevolveATemplate() {
+        List<Subject> disciplinas = Arrays.asList(mock(Subject.class), mock(Subject.class));
+        when(curso.getSubjects()).thenReturn(disciplinas);
+        when(curso.getName()).thenReturn("Java Básico");
+        when(curso.getOriginalName()).thenReturn("java.jpg");
+
+        String template = controller.subjects(model, NOME_INTERNO);
+
+        assertEquals("HTML/CourseInformation/subjects", template);
+        assertEquals(disciplinas, model.asMap().get("subjects"));
+        assertEquals("Java Básico", model.asMap().get("courseName"));
+        assertEquals("java.jpg", model.asMap().get("urlImage"));
+        assertEquals(1L, model.asMap().get("courseID"));
+        assertEquals(NOME_INTERNO, model.asMap().get("nameInternal"));
+    }
+
+    @Test
+    void habilidadesDoCurso_listaAsHabilidadesEDevolveATemplate() {
+        List<Skill> habilidades = Arrays.asList(mock(Skill.class));
+        when(curso.getSkills()).thenReturn(habilidades);
+        when(curso.getOriginalName()).thenReturn("java.jpg");
+
+        String template = controller.skills(model, NOME_INTERNO);
+
+        assertEquals("HTML/CourseInformation/skills", template);
+        assertEquals(habilidades, model.asMap().get("skills"));
+        assertEquals("java.jpg", model.asMap().get("urlImage"));
+        assertEquals(1L, model.asMap().get("courseID"));
+        assertEquals(NOME_INTERNO, model.asMap().get("nameInternal"));
+    }
+
+    // ---------- imagem do curso: getCourseImage() ----------
+
+    @Test
+    void imagemDeCursoExistente_eEnviadaComoJpeg(@TempDir Path pasta) throws IOException {
+        byte[] conteudo = { 1, 2, 3, 4, 5 };
+        Path imagem = Files.write(pasta.resolve("course-1.jpg"), conteudo);
+        when(courseRepository.findOne(1L)).thenReturn(curso);
+        when(courseService.getImgPath(curso)).thenReturn(imagem);
+        MockHttpServletResponse resposta = new MockHttpServletResponse();
+
+        controller.getCourseImage(1L, resposta);
+
+        assertEquals(200, resposta.getStatus());
+        assertEquals("image/jpeg", resposta.getContentType());
+        assertEquals(conteudo.length, resposta.getContentLength());
+        assertArrayEquals(conteudo, resposta.getContentAsByteArray());
+    }
+
+    @Test
+    void imagemDeCursoInexistente_responde404() throws IOException {
+        when(courseRepository.findOne(99L)).thenReturn(null);
+        MockHttpServletResponse resposta = new MockHttpServletResponse();
+
+        controller.getCourseImage(99L, resposta);
+
+        assertEquals(404, resposta.getStatus());
+        assertEquals(0, resposta.getContentAsByteArray().length);
+        verify(courseService, never()).getImgPath(curso);
     }
 
     // ---------- comportamento atual com curso inexistente ----------
