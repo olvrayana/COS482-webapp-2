@@ -26,7 +26,7 @@
 
 		<!-- Test dependencies version -->
 		<junit.version>4.10</junit.version>
-		<junit.jupiter.version>5.4.0</junit.jupiter.version>
+		<junit.jupiter.version>5.9.2</junit.jupiter.version>
 		<selenium.jupiter>3.1.1</selenium.jupiter>
 		<webdrivermanager.version>3.3.0</webdrivermanager.version>
 		<junit.platform.version>1.0.0</junit.platform.version>
@@ -166,13 +166,6 @@
 		</dependency>
 
 		<dependency>
-			<groupId>org.junit.platform</groupId>
-			<artifactId>junit-platform-runner</artifactId>
-			<version>1.0.1</version>
-			<scope>test</scope>
-		</dependency>
-
-		<dependency>
 			<groupId>org.junit.jupiter</groupId>
 			<artifactId>junit-jupiter-engine</artifactId>
 			<version>${junit.jupiter.version}</version>
@@ -218,6 +211,35 @@
 			<plugin>
 				<artifactId>maven-failsafe-plugin</artifactId>
 				<version>2.22.0</version>
+			</plugin>
+			<plugin>
+				<groupId>org.pitest</groupId>
+				<artifactId>pitest-maven</artifactId>
+				<version>1.15.0</version>
+				<dependencies>
+					<dependency>
+						<groupId>org.pitest</groupId>
+						<artifactId>pitest-junit5-plugin</artifactId>
+						<version>1.2.1</version>
+					</dependency>
+				</dependencies>
+				<configuration>
+					<targetClasses>
+						<param>com.example.demo.user.UserService</param>
+						<param>com.example.demo.controllers.SignUpController</param>
+						<param>com.example.demo.controllers.MoodleController</param>
+						<param>com.example.demo.controllers.AdminController</param>
+						<param>com.example.demo.controllers.CourseInformationController</param>
+					</targetClasses>
+					<targetTests>
+						<param>com.example.demo.controllers.*Test</param>
+					</targetTests>
+					<outputFormats>
+						<outputFormat>HTML</outputFormat>
+						<outputFormat>XML</outputFormat>
+					</outputFormats>
+					<timestampedReports>false</timestampedReports>
+				</configuration>
 			</plugin>
 			<plugin>
 				<groupId>org.jacoco</groupId>

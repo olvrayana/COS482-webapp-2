@@ -9,50 +9,52 @@ Fork do projeto [AMICOurses](https://github.com/analpa1997/AMICOurses) usado pel
 | Gabriella Lima | _(a preencher)_ |
 | Beatriz Farias | Teste de integração do `AdminController`; teste E2E de inscrição em curso (Playwright) |
 | Rayana Oliveira | _(a preencher)_ |
-| Thomas Cardoso | _(a preencher)_ |
+| Thomas Cardoso | Testes unitários aprimorados com Mockito (`UserServiceTest`); teste de integração (`UserServiceIntegrationTest`); avaliação ISO/IEC 25010; teste E2E + teste não funcional opcional (Playwright); análise estrutural (100% todas-arestas) e de mutação (PIT 96%) no `UserService` |
 | Giulia Cadorin | _(a preencher)_ |
 
 ## 1. Testes unitários melhorados (Mockito)
 
 | Arquivo | Descrição | Responsável |
 | --- | --- | --- |
-| _(a preencher)_ | _(a preencher)_ | _(a preencher)_ |
+| [UserServiceTest.java](AMICOServer/src/test/java/com/example/demo/controllers/UserServiceTest.java) | Suíte unitária JUnit 5 + Mockito expandida para 31 testes com isolamento de repositórios/serviços e sistema de arquivos (`@TempDir`), validação de hash BCrypt, AVL completa e cobertura de `getImgPath` e `saveImg`. | Thomas Cardoso |
 
 ## 2. Testes de integração
 
 | Arquivo | Descrição | Responsável |
 | --- | --- | --- |
 | [AdminControllerIntegrationTest.java](AMICOServer/src/test/java/com/example/demo/controllers/AdminControllerIntegrationTest.java) | Classe de teste de integração do `AdminController`: contexto Spring completo (`@SpringBootTest` + `MockMvc`), sem mocks, login real e verificação no banco H2. Cobre criação de professor e edição de curso pelo admin e a recusa para aluno. | Beatriz Farias |
+| [UserServiceIntegrationTest.java](AMICOServer/src/test/java/com/example/demo/controllers/UserServiceIntegrationTest.java) | Testes de integração do `UserService` (`@SpringBootTest` + `MockMvc`, sem mocks): persistência H2 + BCrypt, `SignUpController` -> `UserService` -> login real, `UsersRestController` (`PUT/GET/DELETE`), upload/leitura real de foto em disco, RBAC (`401`/`403`) e exclusão em cascata com cursos e práticas. | Thomas Cardoso |
 
 ## 3. Medidas dos atributos de qualidade (ISO/IEC 25010)
 
 | Arquivo | Descrição | Responsável |
 | --- | --- | --- |
-| _(a preencher)_ | _(a preencher)_ | _(a preencher)_ |
+| [qualidade-iso-25010-user-service.md](docs/qualidade-iso-25010-user-service.md) | Avaliação dos atributos de qualidade ISO/IEC 25010 (2011 vs. 2023) com escala ordinal explícita, níveis alvo requeridos, justificativas para o AMICOurses/`UserService` e métricas observáveis. | Thomas Cardoso |
 
 ## 4. Testes de sistema / E2E (ao menos um por integrante)
 
 | Arquivo | Descrição | Responsável |
 | --- | --- | --- |
 | [inscricao-curso.spec.ts](playwright/tests/inscricao-curso.spec.ts) | Teste E2E (Playwright): aluno faz login e se inscreve no curso "Cocina Moderna"; confirma o redirecionamento ao perfil e o curso em "Inscribed Courses". | Beatriz Farias |
+| [cadastro-perfil-usuario.spec.ts](playwright/tests/cadastro-perfil-usuario.spec.ts) | Teste E2E funcional (Playwright + Page Object [user-journey.page.ts](playwright/pages/user-journey.page.ts)): validação de erro no cadastro, criação de conta única, login, perfil, atualização via `UserService.updateUser`, logout e exclusão administrativa; inclui teste não funcional opcional de segurança (RBAC) e desempenho (latência <= 2000 ms). | Thomas Cardoso |
 
 ## 5. Técnica funcional
 
 | Arquivo | Descrição | Responsável |
 | --- | --- | --- |
-| _(a preencher)_ | _(a preencher)_ | _(a preencher)_ |
+| [tecnicas-teste-cobertura-mutacao-user-service.md](docs/tecnicas-teste-cobertura-mutacao-user-service.md) | Particionamento de equivalência, análise de valor limite e tabelas de decisão aplicados ao `UserService` nos níveis unitário, integração e E2E. | Thomas Cardoso |
 
 ## 6. Técnica estrutural (todas-arestas, mínimo 80% em ao menos uma classe de alta complexidade por integrante)
 
 | Arquivo | Descrição | Responsável |
 | --- | --- | --- |
-| _(a preencher)_ | _(a preencher)_ | _(a preencher)_ |
+| [tecnicas-teste-cobertura-mutacao-user-service.md](docs/tecnicas-teste-cobertura-mutacao-user-service.md) | Análise estrutural (JaCoCo) do `UserService` (CC = 55; `updateUser` CC = 28): evolução de 85/92 (92,39%) para **92/92 arestas (100%)** e 111/111 linhas (100%). | Thomas Cardoso |
 
 ## 7. Técnica baseada em defeitos (escore de mutação, mínimo 80% nas mesmas classes)
 
 | Arquivo | Descrição | Responsável |
 | --- | --- | --- |
-| _(a preencher)_ | _(a preencher)_ | _(a preencher)_ |
+| [tecnicas-teste-cobertura-mutacao-user-service.md](docs/tecnicas-teste-cobertura-mutacao-user-service.md) | Teste de mutação com PIT (`pitest-maven:1.15.0`, grupo `DEFAULTS`) no `UserService`: evolução de 71/83 (86%) para **80/83 (96%)**, com análise dos 3 mutantes sobreviventes (1 equivalente + 2 `println`). | Thomas Cardoso |
 
 ## 8. Relatório de inspeção de código (SonarQube): prints antes e depois das correções, ao menos uma classe por integrante
 
