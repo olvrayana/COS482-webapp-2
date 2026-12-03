@@ -109,6 +109,23 @@ public class AdminControllerTest {
 				imagem);
 	}
 
+	@Test
+	public void createCourse_serviceFailureIsNotSwallowed() throws Exception {
+		MultipartFile imagem = new MockMultipartFile("courseImage", "capa.jpg", "image/jpeg", "img".getBytes());
+		Date inicio = Date.valueOf("2024-03-01");
+		Date fim = Date.valueOf("2024-07-01");
+		when(courseService.createCourse("Curso X", "Português", "online", "a", "b", "c", inicio, fim, "desc", imagem))
+				.thenThrow(new IllegalStateException("falha"));
+
+		try {
+			chamarPrivado("createCourse", "Curso X", "Português", "online", "a", "b", "c", inicio, fim, "desc",
+					imagem);
+			org.junit.Assert.fail("Deveria propagar a exceção do serviço");
+		} catch (IllegalStateException e) {
+			assertEquals("falha", e.getMessage());
+		}
+	}
+
 	// ---- createTeacher ----
 
 	@Test
@@ -204,6 +221,31 @@ public class AdminControllerTest {
 		verify(userRepository).save(salvo.capture());
 		assertEquals("", salvo.getValue().getUserFirstName());
 		assertEquals("", salvo.getValue().getUserLastName());
+	}
+
+	@Test
+	public void createTeacher_usernameLengthBoundaries() throws Exception {
+		// correctName exige de 5 a 15 caracteres
+		when(sessionUserComponent.getLoggedUser()).thenReturn(admin);
+
+		criarProfessor("abcd", "a@mail.com", "senha1234");
+		criarProfessor("abcdefghijklmnop", "b@mail.com", "senha1234");
+		verify(userRepository, never()).save(any(User.class));
+
+		criarProfessor("abcde", "c@mail.com", "senha1234");
+		criarProfessor("abcdefghijklmno", "d@mail.com", "senha1234");
+		verify(userRepository, times(2)).save(any(User.class));
+	}
+
+	@Test
+	public void createTeacher_rejectsUsernamesWithSpecialCharacters() throws Exception {
+		when(sessionUserComponent.getLoggedUser()).thenReturn(admin);
+
+		criarProfessor("prof@123", "carlos@mail.com", "senha1234");
+		criarProfessor("prof.123", "carlos@mail.com", "senha1234");
+		criarProfessor("profé123", "carlos@mail.com", "senha1234");
+
+		verify(userRepository, never()).save(any(User.class));
 	}
 
 	// ---- modifyCourse: usuário (método ainda vazio) ----
@@ -338,7 +380,52 @@ public class AdminControllerTest {
 		verify(courseRepository, never()).delete(any(Course.class));
 	}
 
+	@Test
+	public void saveChangesOnlyTheNameWhenOthersAreEmpty() throws Exception {
+		when(sessionUserComponent.getLoggedUser()).thenReturn(admin);
+
+		chamarPrivado("modifyCourse", COURSE, "Outro nome", "", "", "", "save", null);
+
+		assertEquals("Outro nome", course.getName());
+		assertEquals("Português", course.getCourseLanguage());
+		assertEquals("online", course.getType());
+		assertEquals("Curso de qualidade", course.getCourseDescription());
+		verify(courseRepository).save(course);
+	}
+
+	@Test
+	public void deleteKeepsTheUsersOtherEnrollments() throws Exception {
+		Course outro = new Course("Engenharia de Software", "Outro curso");
+		outro.setInternalName("engenharia-de-software");
+		student.getInscribedCourses().addAll(Arrays.asList(course, outro));
+		course.getInscribedUsers().add(student);
+		outro.getInscribedUsers().add(student);
+		when(sessionUserComponent.getLoggedUser()).thenReturn(admin);
+
+		chamarPrivado("modifyCourse", COURSE, "x", "x", "x", "x", null, "delete");
+
+		assertFalse(student.getInscribedCourses().contains(course));
+		assertTrue(student.getInscribedCourses().contains(outro));
+		assertTrue(outro.getInscribedUsers().contains(student));
+		verify(courseRepository, times(1)).delete(any(Course.class));
+		verify(courseRepository, never()).delete(outro);
+	}
+
 	// ---- viewProfile ----
+
+	@Test
+	public void viewProfile_adminWithNoDataGetsEmptyLists() {
+		when(sessionUserComponent.getLoggedUser()).thenReturn(admin);
+		when(courseRepository.findAll()).thenReturn(new ArrayList<Course>());
+		when(userRepository.findByIsStudent(false)).thenReturn(new ArrayList<User>());
+		Model model = new ExtendedModelMap();
+
+		String view = controller.viewProfile(model);
+
+		assertEquals("HTML/Admin/admin_page", view);
+		assertTrue(((List<?>) model.asMap().get("allCourses")).isEmpty());
+		assertTrue(((List<?>) model.asMap().get("teachers")).isEmpty());
+	}
 
 	@Test
 	public void viewProfile_adminSeesCoursesAndTeachers() {

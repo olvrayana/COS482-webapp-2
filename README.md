@@ -7,7 +7,7 @@ Fork do projeto [AMICOurses](https://github.com/analpa1997/AMICOurses) usado pel
 | Integrante | Tarefas (Entrega 2) |
 | --- | --- |
 | Gabriella Lima | _(a preencher)_ |
-| Beatriz Farias | Teste de integração do `AdminController`; teste E2E de inscrição em curso (Playwright) |
+| Beatriz Farias | Teste de integração do `AdminController`; teste E2E de inscrição em curso (Playwright); testes unitários aprimorados do `AdminController`; análise estrutural (97,22% todas-arestas) e de mutação (PIT 93%) no `AdminController`; correções do SonarQube no `StudyItemService` (injeção por construtor e path injection) |
 | Rayana Oliveira | _(a preencher)_ |
 | Thomas Cardoso | Testes unitários aprimorados com Mockito (`UserServiceTest`); teste de integração (`UserServiceIntegrationTest`); avaliação ISO/IEC 25010; teste E2E + teste não funcional opcional (Playwright); análise estrutural (100% todas-arestas) e de mutação (PIT 96%) no `UserService` |
 | Giulia Cadorin | _(a preencher)_ |
@@ -16,6 +16,7 @@ Fork do projeto [AMICOurses](https://github.com/analpa1997/AMICOurses) usado pel
 
 | Arquivo | Descrição | Responsável |
 | --- | --- | --- |
+| [AdminControllerTest.java](AMICOServer/src/test/java/com/example/demo/controllers/AdminControllerTest.java) | Suíte unitária do `AdminController` ampliada de 21 para 27 testes: limites de username (4/5/15/16 caracteres), caracteres especiais, edição parcial do curso, exclusão que preserva as outras matrículas, painel com listas vazias e propagação de exceção do `CourseService`.| Beatriz Farias |
 | [UserServiceTest.java](AMICOServer/src/test/java/com/example/demo/controllers/UserServiceTest.java) | Suíte unitária JUnit 5 + Mockito expandida para 31 testes com isolamento de repositórios/serviços e sistema de arquivos (`@TempDir`), validação de hash BCrypt, AVL completa e cobertura de `getImgPath` e `saveImg`. | Thomas Cardoso |
 
 ## 2. Testes de integração
@@ -35,6 +36,7 @@ Fork do projeto [AMICOurses](https://github.com/analpa1997/AMICOurses) usado pel
 
 | Arquivo | Descrição | Responsável |
 | --- | --- | --- |
+| [admin-edita-curso.spec.ts](playwright/tests/admin-edita-curso.spec.ts) | Teste E2E (Playwright) do `AdminController`: admin faz login, edita nome e descrição de um curso em `/admin`, confirma a persistência após recarregar e restaura o estado original; outro teste confirma que o aluno não vê os cursos do painel. | Beatriz Farias |
 | [inscricao-curso.spec.ts](playwright/tests/inscricao-curso.spec.ts) | Teste E2E (Playwright): aluno faz login e se inscreve no curso "Cocina Moderna"; confirma o redirecionamento ao perfil e o curso em "Inscribed Courses". | Beatriz Farias |
 | [cadastro-perfil-usuario.spec.ts](playwright/tests/cadastro-perfil-usuario.spec.ts) | Teste E2E funcional (Playwright + Page Object [user-journey.page.ts](playwright/pages/user-journey.page.ts)): validação de erro no cadastro, criação de conta única, login, perfil, atualização via `UserService.updateUser`, logout e exclusão administrativa; inclui teste não funcional opcional de segurança (RBAC) e desempenho (latência <= 2000 ms). | Thomas Cardoso |
 
@@ -43,24 +45,32 @@ Fork do projeto [AMICOurses](https://github.com/analpa1997/AMICOurses) usado pel
 | Arquivo | Descrição | Responsável |
 | --- | --- | --- |
 | [tecnicas-teste-cobertura-mutacao-user-service.md](docs/tecnicas-teste-cobertura-mutacao-user-service.md) | Particionamento de equivalência, análise de valor limite e tabelas de decisão aplicados ao `UserService` nos níveis unitário, integração e E2E. | Thomas Cardoso |
+| [tecnicas-teste-cobertura-mutacao-admin-controller.md](docs/tecnicas-teste-cobertura-mutacao-admin-controller.md) | Particionamento de equivalência, análise de valor limite e tabelas de decisão (controle de acesso e ações) aplicados ao `AdminController` nos níveis unitário e integração. | Beatriz Farias |
 
 ## 6. Técnica estrutural (todas-arestas, mínimo 80% em ao menos uma classe de alta complexidade por integrante)
 
 | Arquivo | Descrição | Responsável |
 | --- | --- | --- |
 | [tecnicas-teste-cobertura-mutacao-user-service.md](docs/tecnicas-teste-cobertura-mutacao-user-service.md) | Análise estrutural (JaCoCo) do `UserService` (CC = 55; `updateUser` CC = 28): evolução de 85/92 (92,39%) para **92/92 arestas (100%)** e 111/111 linhas (100%). | Thomas Cardoso |
+| [tecnicas-teste-cobertura-mutacao-admin-controller.md](docs/tecnicas-teste-cobertura-mutacao-admin-controller.md) | Análise estrutural (JaCoCo) do `AdminController` (CC = 24; `modifyCourse` CC = 13): **35/36 arestas (97,22%)** e 52/52 linhas (100%). A única aresta descoberta está na linha 66, em um `if` de corpo vazio. | Beatriz Farias |
 
 ## 7. Técnica baseada em defeitos (escore de mutação, mínimo 80% nas mesmas classes)
 
 | Arquivo | Descrição | Responsável |
 | --- | --- | --- |
 | [tecnicas-teste-cobertura-mutacao-user-service.md](docs/tecnicas-teste-cobertura-mutacao-user-service.md) | Teste de mutação com PIT (`pitest-maven:1.15.0`, grupo `DEFAULTS`) no `UserService`: evolução de 71/83 (86%) para **80/83 (96%)**, com análise dos 3 mutantes sobreviventes (1 equivalente + 2 `println`). | Thomas Cardoso |
+| [tecnicas-teste-cobertura-mutacao-admin-controller.md](docs/tecnicas-teste-cobertura-mutacao-admin-controller.md) | Teste de mutação com PIT (`pitest-maven:1.15.0`, grupo `DEFAULTS`) no `AdminController`: **25/27 (93%)**, com os 2 sobreviventes equivalentes (linha 66, `if` de corpo vazio). | Beatriz Farias |
 
 ## 8. Relatório de inspeção de código (SonarQube): prints antes e depois das correções, ao menos uma classe por integrante
 
 | Arquivo | Descrição | Responsável |
 | --- | --- | --- |
-| _(a preencher)_ | _(a preencher)_ | _(a preencher)_ |
+| [Análise inicial: visão geral](sonarqube-analysis/initial-analysis/overview-analysis-master-branch.png) e [todas as issues](sonarqube-analysis/initial-analysis/all-issues-master-branch.png) | Análise da branch `master` antes das correções. | Beatriz Farias |
+| Injeção por campo (`@Autowired`) no `StudyItemService`: [issues](sonarqube-analysis/field-injection-issues/before-fix/field-injection-issues.png), [antes 1](sonarqube-analysis/field-injection-issues/before-fix/field-injection-1-issue.png), [antes 2](sonarqube-analysis/field-injection-issues/before-fix/field-injection-2-issue.png), [antes 3](sonarqube-analysis/field-injection-issues/before-fix/field-injection-3-issue.png) e [depois](sonarqube-analysis/field-injection-issues/after-fix/constructor-injection-fix.png) | Os três `@Autowired` viraram campos `final` preenchidos por construtor. | Beatriz Farias |
+| Injeção por caminho em `createStudyItem`: antes ([1](sonarqube-analysis/create-study-item-security-issue/before-fix/path-injection-vulnerability-1.png), [2](sonarqube-analysis/create-study-item-security-issue/before-fix/path-injection-vulnerability-2.png)) e depois ([1](sonarqube-analysis/create-study-item-security-issue/after-fix/safe-extension-fix.png), [2](sonarqube-analysis/create-study-item-security-issue/after-fix/safe-extension-fix-2.png)) | A extensão enviada pelo cliente passa por `safeExtension` (só letras e dígitos) e o caminho final é normalizado e conferido dentro da pasta de destino. | Beatriz Farias |
+| Injeção por caminho em `modifyStudyItemFile`: antes ([1](sonarqube-analysis/modify-study-item-security-issue/before-fix/path-injection-vulnerability-1.png)) e depois ([1](sonarqube-analysis/modify-study-item-security-issue/after-fix/safe-extension-fix.png), [2](sonarqube-analysis/modify-study-item-security-issue/after-fix/safe-extension-fix-2.png)) | Mesmo ajuste do `createStudyItem`; a validação ocorre antes de alterar o `StudyItem`. | Beatriz Farias |
+
+Código corrigido: [StudyItemService.java](AMICOServer/src/main/java/com/example/demo/studyItem/StudyItemService.java).
 
 ## Detalhes dos testes E2E (Playwright)
 
