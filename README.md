@@ -31,6 +31,7 @@ Fork do projeto [AMICOurses](https://github.com/analpa1997/AMICOurses) usado pel
 | Arquivo | Descrição | Responsável |
 | --- | --- | --- |
 | [qualidade-iso-25010-user-service.md](docs/qualidade-iso-25010-user-service.md) | Avaliação dos atributos de qualidade ISO/IEC 25010 (2011 vs. 2023) com escala ordinal explícita, níveis alvo requeridos, justificativas para o AMICOurses/`UserService` e métricas observáveis. | Thomas Cardoso |
+| [qualidade-iso-25010-admin-controller.md](docs/qualidade-iso-25010-admin-controller.md) | Avaliação dos atributos de qualidade ISO/IEC 25010 (2011 vs. 2023) para o `AdminController`, com níveis alvo, justificativas, métricas observáveis e lacunas conhecidas entre o requerido e o implementado. | Beatriz Farias |
 
 ## 4. Testes de sistema / E2E (ao menos um por integrante)
 
