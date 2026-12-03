@@ -8,29 +8,27 @@ import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
-import com.example.demo.course.Course;
-import com.example.demo.course.CourseRepository;
 import com.example.demo.practices.Practices;
 import com.example.demo.practices.PracticesRepository;
-import com.example.demo.studyItem.StudyItem;
-import com.example.demo.studyItem.StudyItemRepository;
 import com.example.demo.subject.Subject;
 import com.example.demo.subject.SubjectRepository;
-import com.example.demo.user.User;
 
 @Service
 public class StudyItemService {
 
-	@Autowired
-	private StudyItemRepository studyItemRepository;
-	@Autowired
-	private SubjectRepository subjectRepository;
-	@Autowired
-	private PracticesRepository practiceRepository;
+	private final StudyItemRepository studyItemRepository;
+	private final SubjectRepository subjectRepository;
+	private final PracticesRepository practiceRepository;
+
+	public StudyItemService(StudyItemRepository studyItemRepository, SubjectRepository subjectRepository,
+			PracticesRepository practiceRepository) {
+		this.studyItemRepository = studyItemRepository;
+		this.subjectRepository = subjectRepository;
+		this.practiceRepository = practiceRepository;
+	}
 
 	public Path getStudyItemFile(Long courseID, Long subjectID, Long studyItemID) {
 		StudyItem studyItem = studyItemRepository.findOne(studyItemID);
@@ -56,8 +54,7 @@ public class StudyItemService {
 		if (!Files.exists(FILES_FOLDER)) {
 			Files.createDirectories(FILES_FOLDER);
 		}
-		String[] fileOriginal = file.getOriginalFilename().split("[.]");
-		String extension = fileOriginal[fileOriginal.length - 1];
+		String extension = safeExtension(file.getOriginalFilename());
 		String type = extension;
 		if (!itemType.isEmpty()) {
 			type = itemType;
@@ -72,8 +69,11 @@ public class StudyItemService {
 		studyItem.setExtension(extension);
 		studyItem.setFileName(fileName);
 
-		File uploadedFile = new File(FILES_FOLDER.toFile(), fileName);
-		file.transferTo(uploadedFile);
+		Path target = FILES_FOLDER.resolve(fileName).normalize();
+		if (!target.startsWith(FILES_FOLDER.normalize())) {
+			throw new IOException("Invalid file name");
+		}
+		file.transferTo(target.toFile());
 
 		studyItem.setSubject(subject);
 		studyItem = studyItemRepository.save(studyItem);
@@ -81,6 +81,12 @@ public class StudyItemService {
 		subjectRepository.save(subject);
 
 		return studyItem;
+	}
+
+	// Extracts the extension from a client-supplied file name keeping only letters and digits
+	private static String safeExtension(String originalFilename) {
+		String[] parts = originalFilename.split("[.]");
+		return parts[parts.length - 1].replaceAll("[^A-Za-z0-9]", "");
 	}
 	
 	public StudyItem createStudyItem(Subject subject, StudyItem studyItem, boolean isPractice){
@@ -136,17 +142,20 @@ public class StudyItemService {
 		if (!Files.exists(FILES_FOLDER)) {
 			Files.createDirectories(FILES_FOLDER);
 		}
-		String[] fileOriginal = file.getOriginalFilename().split("[.]");
-		String extension = fileOriginal[fileOriginal.length - 1];
-		studyItem.setOriginalName(file.getOriginalFilename());
-		
+		String extension = safeExtension(file.getOriginalFilename());
 		String fileName = "studyItem-" + studyItem.getStudyItemID() + "." + extension;
+
+		Path target = FILES_FOLDER.resolve(fileName).normalize();
+		if (!target.startsWith(FILES_FOLDER.normalize())) {
+			throw new IOException("Invalid file name");
+		}
+
+		studyItem.setOriginalName(file.getOriginalFilename());
 		studyItem.setExtension(extension);
 		studyItem.setFileName(fileName);
 
-		File uploadedFile = new File(FILES_FOLDER.toFile(), fileName);
-		file.transferTo(uploadedFile);
-		
+		file.transferTo(target.toFile());
+
 		studyItem = studyItemRepository.save(studyItem);
 		
 		return studyItem;
