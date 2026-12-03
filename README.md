@@ -45,7 +45,7 @@ Fork do projeto [AMICOurses](https://github.com/analpa1997/AMICOurses) usado pel
 | Arquivo | Descrição | Responsável |
 | --- | --- | --- |
 | [tecnicas-teste-cobertura-mutacao-user-service.md](docs/tecnicas-teste-cobertura-mutacao-user-service.md) | Particionamento de equivalência, análise de valor limite e tabelas de decisão aplicados ao `UserService` nos níveis unitário, integração e E2E. | Thomas Cardoso |
-| [tecnicas-teste-cobertura-mutacao-admin-controller.md](docs/tecnicas-teste-cobertura-mutacao-admin-controller.md) | Particionamento de equivalência, análise de valor limite e tabelas de decisão (controle de acesso e ações) aplicados ao `AdminController` nos níveis unitário e integração. | Beatriz Farias |
+| [tecnicas-teste-cobertura-mutacao-admin-controller.md](docs/tecnicas-teste-cobertura-mutacao-admin-controller.md) | Particionamento de equivalência, análise de valor limite e tabelas de decisão (controle de acesso e ações) aplicados ao `AdminController` nos níveis unitário, integração e E2E. | Beatriz Farias |
 
 ## 6. Técnica estrutural (todas-arestas, mínimo 80% em ao menos uma classe de alta complexidade por integrante)
 
