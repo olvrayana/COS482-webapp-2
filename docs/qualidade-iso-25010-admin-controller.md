@@ -2,7 +2,7 @@
 
 Este documento apresenta a definição dos **níveis alvo (requeridos)** para as características de qualidade de produto do sistema **AMICOurses**, com atenção especial à área administrativa suportada por `AdminController`: criação de cursos, cadastro de professores, edição e exclusão de cursos e o painel `/admin`.
 
-> **Princípio de avaliação:** conforme a norma ISO/IEC 25010, os níveis abaixo descrevem **como o sistema *deve* ser** com base no domínio educacional e nos riscos do produto — e **não** o estado atual da implementação. As lacunas conhecidas entre o requerido e o implementado estão listadas na seção 5.
+> **Princípio de avaliação:** conforme a norma ISO/IEC 25010, os níveis abaixo descrevem **como o sistema *deve* ser** com base no domínio educacional e nos riscos do produto — e **não** o estado atual da implementação.
 
 ---
 
