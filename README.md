@@ -26,6 +26,7 @@ Fork do projeto [AMICOurses](https://github.com/analpa1997/AMICOurses) usado pel
 | --- | --- | --- |
 | [AdminControllerIntegrationTest.java](AMICOServer/src/test/java/com/example/demo/controllers/AdminControllerIntegrationTest.java) | Classe de teste de integração do `AdminController`: contexto Spring completo (`@SpringBootTest` + `MockMvc`), sem mocks, login real e verificação no banco H2. Cobre criação de professor e edição de curso pelo admin e a recusa para aluno. | Beatriz Farias |
 | [UserServiceIntegrationTest.java](AMICOServer/src/test/java/com/example/demo/controllers/UserServiceIntegrationTest.java) | Testes de integração do `UserService` (`@SpringBootTest` + `MockMvc`, sem mocks): persistência H2 + BCrypt, `SignUpController` -> `UserService` -> login real, `UsersRestController` (`PUT/GET/DELETE`), upload/leitura real de foto em disco, RBAC (`401`/`403`) e exclusão em cascata com cursos e práticas. | Thomas Cardoso |
+| [SignUpControllerIntegrationTest.java](AMICOServer/src/test/java/com/example/demo/controllers/SignUpControllerIntegrationTest.java) | Classe de teste de integração do SignUpController (7 testes): fluxo completo de cadastro, validação de erros/duplicidade no banco e integração com login. | Rayana Oliveira |
 
 ## 3. Medidas dos atributos de qualidade (ISO/IEC 25010)
 
