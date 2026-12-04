@@ -2,6 +2,7 @@ package com.example.demo.controllers;
 
 import java.io.FileNotFoundException;
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.text.SimpleDateFormat;
@@ -11,7 +12,7 @@ import javax.servlet.http.HttpServletResponse;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.util.FileCopyUtils;
+import org.springframework.util.StreamUtils;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.servlet.view.RedirectView;
@@ -187,7 +188,9 @@ public class CourseInformationController {
 			Path image = courseService.getImgPath(course);
 			res.setContentType("image/jpeg");
 			res.setContentLength((int) image.toFile().length());
-			FileCopyUtils.copy(Files.newInputStream(image), res.getOutputStream());
+			try (InputStream imageStream = Files.newInputStream(image)) {
+				StreamUtils.copy(imageStream, res.getOutputStream());
+			}
 		} else {
 			res.sendError(404);
 		}
