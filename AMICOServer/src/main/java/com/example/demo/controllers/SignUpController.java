@@ -12,10 +12,14 @@ import com.example.demo.user.UserService;
 
 @Controller
 public class SignUpController {
+	private final UserRepository userRepository;
+	private final UserService userService;
+
 	@Autowired
-	UserRepository userRepository;
-	@Autowired
-	private UserService userService;
+	public SignUpController(UserRepository userRepository, UserService userService) {
+		this.userRepository = userRepository;
+		this.userService = userService;
+	}
 
 	@RequestMapping("/signup")
 	public String signup(Model model) {
