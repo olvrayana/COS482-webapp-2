@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 
+
 import com.example.demo.user.UserRepository;
 import com.example.demo.user.UserService;
 
@@ -21,7 +22,7 @@ public class SignUpController {
 		this.userService = userService;
 	}
 
-	@RequestMapping("/signup")
+	@RequestMapping(value = "/signup", method = RequestMethod.GET)
 	public String signup(Model model) {
 		model.addAttribute("wrongData", false);
 		return "HTML/LogIn/signup";
