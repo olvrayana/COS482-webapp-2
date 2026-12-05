@@ -1,0 +1,78 @@
+﻿{
+    "projectKey":  "qualidade-software-grupo3_cos482-webapp-2",
+    "revision":  "6800240d73ab60fdea177fb9012a95556558f489",
+    "javaQualityProfile":  "Sonar way core",
+    "ciRun":  "https://github.com/olvrayana/COS482-webapp-2/actions/runs/47552873424",
+    "task":  {
+                 "id":  "AaJHbxGGYMAzh5NDVmyw",
+                 "analysisId":  "cb1dc8bc-2adc-422b-a31a-f6c150a0c6e1",
+                 "status":  "SUCCESS",
+                 "executedAt":  "2026-12-05T18:20:03+0000",
+                 "branch":  "testes-moodle",
+                 "branchType":  "SHORT",
+                 "warningCount":  2
+             },
+    "qualityGate":  {
+                        "status":  "OK",
+                        "conditions":  [
+                                           {
+                                               "status":  "OK",
+                                               "metricKey":  "new_reliability_rating",
+                                               "comparator":  "GT",
+                                               "periodIndex":  1,
+                                               "errorThreshold":  "1",
+                                               "actualValue":  "1"
+                                           },
+                                           {
+                                               "status":  "OK",
+                                               "metricKey":  "new_security_rating",
+                                               "comparator":  "GT",
+                                               "periodIndex":  1,
+                                               "errorThreshold":  "1",
+                                               "actualValue":  "1"
+                                           },
+                                           {
+                                               "status":  "OK",
+                                               "metricKey":  "new_maintainability_rating",
+                                               "comparator":  "GT",
+                                               "periodIndex":  1,
+                                               "errorThreshold":  "1",
+                                               "actualValue":  "1"
+                                           },
+                                           {
+                                               "status":  "OK",
+                                               "metricKey":  "new_coverage",
+                                               "comparator":  "LT",
+                                               "periodIndex":  1,
+                                               "errorThreshold":  "80",
+                                               "actualValue":  "100.0"
+                                           },
+                                           {
+                                               "status":  "OK",
+                                               "metricKey":  "new_duplicated_lines_density",
+                                               "comparator":  "GT",
+                                               "periodIndex":  1,
+                                               "errorThreshold":  "3",
+                                               "actualValue":  "0.0"
+                                           },
+                                           {
+                                               "status":  "OK",
+                                               "metricKey":  "new_security_hotspots_reviewed",
+                                               "comparator":  "LT",
+                                               "periodIndex":  1,
+                                               "errorThreshold":  "100",
+                                               "actualValue":  "100.0"
+                                           }
+                                       ],
+                        "periods":  [
+
+                                    ],
+                        "ignoredConditions":  false
+                    },
+    "fileMeasure":  {
+                        "path":  "src/main/java/com/example/demo/controllers/MoodleController.java",
+                        "metric":  "violations",
+                        "value":  0,
+                        "scope":  "SHORT"
+                    }
+}

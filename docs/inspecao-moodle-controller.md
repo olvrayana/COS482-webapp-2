@@ -39,8 +39,23 @@ com o mesmo perfil e um filtro de código completo, se a configuração do
 projeto permitir. A outra opção é colher a confirmação na análise de código
 completo após a integração aprovada.
 
-As 13 ocorrências selecionadas foram tratadas no código local. Sua baixa
-no SonarQube Cloud ainda depende da análise posterior.
+O SonarQube Cloud processou a revisão corrigida `6800240` com sucesso e
+registrou Quality Gate `OK`. Os logs das duas revisões registram o perfil
+Java `Sonar way core`. A [evidência da execução posterior](../sonarqube-analysis/moodle-controller-issues/after-fix/analise-sonar-6800240.json)
+vincula o SHA à tarefa oficial. Após o processamento, a API retornou
+`violations: 0` para o arquivo na branch curta `testes-moodle`. Essa
+medida representa o escopo da branch curta. A baixa das 13 ocorrências
+permanece pendente de confirmação em código completo.
+
+Após a integração autorizada, aguarde o CI da `master` e confira o SHA no
+Sonar. Em **Issues**, selecione `master`, o código completo e o mesmo
+`MoodleController.java`. Registre o perfil, as contagens e os estados
+das regras S2095, S6813 e S3752. Preserve o novo JSON e as capturas da
+lista e das ocorrências remanescentes em `after-fix/`. Compare-os com
+os 14 casos da referência inicial.
+
+[CI da referência](https://github.com/olvrayana/COS482-webapp-2/actions/runs/47462680952) ·
+[CI da correção](https://github.com/olvrayana/COS482-webapp-2/actions/runs/47552873424).
 
 ## Regressão
 
@@ -76,9 +91,13 @@ O `verify` padrão executou os 185 testes com zero falhas, erros ou
 ignorados. A sessão inicial terminou após a geração do relatório JaCoCo,
 antes de registrar o encerramento do Maven. O empacotamento foi retomado
 separadamente com `verify -DskipTests`, usando a mesma árvore compilada.
+No GitHub Actions, o `sh mvnw -B verify` completo de `6800240`
+terminou com `BUILD SUCCESS` e os mesmos 185 aprovados.
 
 O Playwright usou o canal Chrome instalado em Windows, o servidor
 empacotado na porta 8000, H2 em memória e uma cópia dos arquivos de
 demonstração. A configuração temporária só selecionou o navegador.
 Após os testes, o SHA-256 do arquivo original da Practice 2 na cópia
 descartável coincidiu com o do arquivo do projeto.
+O [workflow E2E da correção](https://github.com/olvrayana/COS482-webapp-2/actions/runs/47552873417)
+também passou com 10 testes, usando o Chromium padrão do grupo.
