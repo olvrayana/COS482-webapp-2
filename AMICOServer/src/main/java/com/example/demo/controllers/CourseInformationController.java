@@ -2,20 +2,19 @@ package com.example.demo.controllers;
 
 import java.io.FileNotFoundException;
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.List;
 import javax.servlet.http.HttpServletResponse;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.util.FileCopyUtils;
+import org.springframework.util.StreamUtils;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.servlet.view.RedirectView;
 
 import com.example.demo.course.Course;
@@ -30,24 +29,24 @@ import com.example.demo.user.UserRepository;
 @Controller
 public class CourseInformationController {
 
-	// private Course course = null;
 	private String message;
 	private boolean error = false;
 
-	@Autowired
-	private CourseRepository courseRepository;
+	private final CourseRepository courseRepository;
+	private final UserRepository userRepository;
+	private final CourseService courseService;
+	private final SessionUserComponent sessionUserComponent;
 
-	@Autowired
-	private UserRepository userRepository;
-
-	@Autowired
-	private CourseService courseService;
-
-	@Autowired
-	private SessionUserComponent sessionUserComponent;
+	public CourseInformationController(CourseRepository courseRepository, UserRepository userRepository,
+			CourseService courseService, SessionUserComponent sessionUserComponent) {
+		this.courseRepository = courseRepository;
+		this.userRepository = userRepository;
+		this.courseService = courseService;
+		this.sessionUserComponent = sessionUserComponent;
+	}
 
 	// For course main page description
-	@RequestMapping("/course/{internalName}")
+	@GetMapping("/course/{internalName}")
 	public String course(Model model, @PathVariable String internalName) {
 
 		// get the course information by course internal name
@@ -57,7 +56,7 @@ public class CourseInformationController {
 		model.addAttribute("courseName", course.getName());
 		model.addAttribute("courseDescription", course.getCourseDescription());
 
-		SimpleDateFormat dateFormat = new SimpleDateFormat("dd-mm-yyyy");
+		SimpleDateFormat dateFormat = new SimpleDateFormat("dd-MM-yyyy");
 		String startDateString = dateFormat.format(course.getStartDate());
 		String endDateString = dateFormat.format(course.getEndDate());
 
@@ -73,7 +72,7 @@ public class CourseInformationController {
 	}
 
 	// For course Subjects page description
-	@RequestMapping("/course/{internalName}/subjects")
+	@GetMapping("/course/{internalName}/subjects")
 	public String subjects(Model model, @PathVariable String internalName) {
 
 		Course course = courseRepository.findByInternalName(internalName);
@@ -89,7 +88,7 @@ public class CourseInformationController {
 	}
 
 	// For course Skills page description
-	@RequestMapping("/course/{internalName}/skills")
+	@GetMapping("/course/{internalName}/skills")
 	public String skills(Model model, @PathVariable String internalName) {
 
 		Course course = courseRepository.findByInternalName(internalName);
@@ -104,7 +103,7 @@ public class CourseInformationController {
 	}
 
 	// For controlling subscriber inscription to a course
-	@RequestMapping("/course/{internalName}/add")
+	@GetMapping("/course/{internalName}/add")
 	public RedirectView addCourseToUser(Model model, @PathVariable String internalName) {
 
 		Course course;
@@ -178,7 +177,7 @@ public class CourseInformationController {
 
 	}
 
-	@RequestMapping("/courses/img/{courseID}")
+	@GetMapping("/courses/img/{courseID}")
 	public void getCourseImage(@PathVariable Long courseID, HttpServletResponse res)
 			throws FileNotFoundException, IOException {
 
@@ -189,7 +188,9 @@ public class CourseInformationController {
 			Path image = courseService.getImgPath(course);
 			res.setContentType("image/jpeg");
 			res.setContentLength((int) image.toFile().length());
-			FileCopyUtils.copy(Files.newInputStream(image), res.getOutputStream());
+			try (InputStream imageStream = Files.newInputStream(image)) {
+				StreamUtils.copy(imageStream, res.getOutputStream());
+			}
 		} else {
 			res.sendError(404);
 		}
