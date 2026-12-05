@@ -2,13 +2,16 @@ package com.example.demo.controllers;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Matchers.any;
-import static org.mockito.Matchers.anyLong;
 import static org.mockito.Matchers.eq;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verifyZeroInteractions;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -24,11 +27,13 @@ import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.ui.ExtendedModelMap;
@@ -44,20 +49,19 @@ import com.example.demo.studyItem.StudyItem;
 import com.example.demo.studyItem.StudyItemRepository;
 import com.example.demo.studyItem.StudyItemService;
 import com.example.demo.subject.Subject;
-import com.example.demo.subject.SubjectRepository;
 import com.example.demo.subject.SubjectService;
 import com.example.demo.user.SessionUserComponent;
 import com.example.demo.user.User;
-import com.example.demo.user.UserRepository;
 
 /**
  * Testes unitários do MoodleController (página da disciplina dentro do curso:
  * itens de estudo, módulos, práticas, notas e downloads).
  * Repositórios e services mockados; a lógica testada é a do controller real.
  *
- * Defeitos encontrados (issues no GitHub):
+ * Defeitos registrados na Entrega 1:
  *  - allCourses com curso inexistente -> NullPointerException (reproduzido:
- *    HTTP 500 em execução) - issue #10
+ *    HTTP 500 em /moodle/{curso}/{disciplina}). A issue #10 trata da página
+ *    /course/{internalName}, atendida por CourseInformationController.
  *  - allCourses com disciplina inexistente -> NullPointerException (reproduzido:
  *    HTTP 500 em execução)
  *  - uploadStudyItem sem verificação de usuário nulo -> fragilidade latente
@@ -78,10 +82,6 @@ public class MoodleControllerTest {
 	@Mock
 	private CourseRepository courseRepository;
 	@Mock
-	private UserRepository userRepository;
-	@Mock
-	private SubjectRepository subjectRepository;
-	@Mock
 	private StudyItemRepository studyItemRepository;
 	@Mock
 	private PracticesRepository practicesRepository;
@@ -97,10 +97,12 @@ public class MoodleControllerTest {
 	@InjectMocks
 	private MoodleController controller;
 
+	@TempDir
+	Path pastaTemporaria;
+
 	private Model model;
 	private User student;
 	private User teacher;
-	private User otherTeacher;
 	private Course course;
 	private Subject subject;
 	private StudyItem itemDeEstudo;
@@ -119,14 +121,13 @@ public class MoodleControllerTest {
 		teacher = new User("carlos", "senha1234", "carlos@mail.com", false);
 		teacher.setUserID(3);
 
-		otherTeacher = new User("ana", "senha1234", "ana@mail.com", false);
-		otherTeacher.setUserID(4);
-
 		course = new Course("Qualidade de Software", "Curso de qualidade");
 		course.setInternalName(COURSE_NAME);
+		course.setCourseID(100L);
 
 		subject = new Subject("Teste de Unidade");
 		subject.setCourse(course);
+		subject.setSubjectID(200L);
 		subject.setNumberModules(2);
 		course.getSubjects().add(subject);
 
@@ -139,6 +140,7 @@ public class MoodleControllerTest {
 
 		entrega = new Practices("Entrega 1");
 		entrega.setPracticeID(20);
+		entrega.setOriginalName("entrega.pdf");
 		entrega.setStudyItem(pratica);
 		entrega.setOwner(student);
 		pratica.getPractices().add(entrega);
@@ -147,7 +149,6 @@ public class MoodleControllerTest {
 
 		when(courseRepository.findByInternalName(COURSE_NAME)).thenReturn(course);
 		when(subjectService.checkForSubject(teacher, COURSE_NAME, SUBJECT_NAME)).thenReturn(subject);
-		when(subjectService.checkForSubject(student, COURSE_NAME, SUBJECT_NAME)).thenReturn(subject);
 	}
 
 	// ---- allCourses: página da disciplina ----
@@ -156,32 +157,39 @@ public class MoodleControllerTest {
 	public void allCourses_studentSeesModulesPracticesAndTeachers() {
 		course.getInscribedUsers().add(student);
 		subject.getTeachers().add(teacher);
+		User outroAluno = new User("joao", "senha1234", "joao@mail.com", true);
+		outroAluno.setUserID(9);
+		Practices entregaAlheia = new Practices("Entrega alheia");
+		entregaAlheia.setPracticeID(21);
+		entregaAlheia.setOwner(outroAluno);
+		pratica.getPractices().add(0, entregaAlheia);
+
+		StudyItem segundaPratica = new StudyItem("pdf", "Exercício 2", 2, "ex2.pdf", "ex2.pdf");
+		segundaPratica.setStudyItemID(12);
+		segundaPratica.setPractice(true);
+		Practices segundaEntrega = new Practices("Entrega 2");
+		segundaEntrega.setPracticeID(22);
+		segundaEntrega.setOwner(student);
+		segundaEntrega.setStudyItem(segundaPratica);
+		segundaPratica.getPractices().add(segundaEntrega);
+		List<StudyItem> modulo1 = Arrays.asList(itemDeEstudo);
+		List<StudyItem> modulo2 = new ArrayList<>();
+		List<StudyItem> praticas = Arrays.asList(pratica, segundaPratica);
+
 		when(sessionUserComponent.getLoggedUser()).thenReturn(student);
-		when(subjectService.getStudyItems(eq(subject), eq(1), any(org.springframework.data.domain.PageRequest.class)))
-				.thenReturn(new PageImpl<>(new ArrayList<>(Arrays.asList(itemDeEstudo))));
-		when(subjectService.getStudyItems(eq(subject), eq(2), any(org.springframework.data.domain.PageRequest.class)))
-				.thenReturn(new PageImpl<>(new ArrayList<StudyItem>()));
-		when(subjectService.getPractices(subject)).thenReturn(new ArrayList<>(Arrays.asList(pratica)));
+		PageRequest pagina = new PageRequest(1, 10);
+		when(subjectService.getStudyItems(subject, 1, pagina)).thenReturn(new PageImpl<>(modulo1));
+		when(subjectService.getStudyItems(subject, 2, pagina)).thenReturn(new PageImpl<>(modulo2));
+		when(subjectService.getPractices(subject)).thenReturn(praticas);
 
-		String view = controller.allCourses(model, null, COURSE_NAME, SUBJECT_NAME, 0);
-
-		assertEquals(SUBJECT_PAGE, view);
-		assertEquals("Qualidade de Software", model.asMap().get("courseName"));
-		assertEquals("Teste de Unidade", model.asMap().get("subjectName"));
+		assertEquals(SUBJECT_PAGE, controller.allCourses(model, null, COURSE_NAME, SUBJECT_NAME, 1));
 		assertEquals(false, model.asMap().get("isTeacher"));
-
-		// 2 módulos -> 2 listas de itens
-		List<?> allStudyItems = (List<?>) model.asMap().get("allStudyItems");
-		assertEquals(2, allStudyItems.size());
-
-		// para cada prática, o par [itemDeEstudo, entrega do aluno]
-		List<?> studentPractices = (List<?>) model.asMap().get("studentPractices");
-		assertEquals(1, studentPractices.size());
-		assertEquals(Arrays.asList(pratica, entrega), studentPractices.get(0));
-
-		// aluno vê os professores da disciplina
-		List<?> usersToShow = (List<?>) model.asMap().get("usersToShowList");
-		assertEquals(Arrays.asList(teacher), usersToShow);
+		assertEquals(Arrays.asList(modulo1, modulo2), model.asMap().get("allStudyItems"));
+		assertEquals(praticas, model.asMap().get("studyItemPractices"));
+		assertEquals(Arrays.asList(Arrays.asList(pratica, entrega), Arrays.asList(segundaPratica, segundaEntrega)),
+				model.asMap().get("studentPractices"));
+		assertEquals(Arrays.asList(teacher), model.asMap().get("usersToShowList"));
+		verifyZeroInteractions(practicesRepository, studyItemRepository);
 	}
 
 	@Test
@@ -192,16 +200,22 @@ public class MoodleControllerTest {
 		nova.setPracticeID(30);
 		when(sessionUserComponent.getLoggedUser()).thenReturn(student);
 		when(subjectService.getStudyItems(eq(subject), org.mockito.Matchers.anyInt(),
-				any(org.springframework.data.domain.PageRequest.class)))
+				any(PageRequest.class)))
 					.thenReturn(new PageImpl<>(new ArrayList<StudyItem>()));
 		when(subjectService.getPractices(subject)).thenReturn(new ArrayList<>(Arrays.asList(pratica)));
+		// O stub viabiliza a montagem do modelo. A identidade no JPA é o foco da issue #16.
 		when(practicesRepository.count()).thenReturn(1L);
 		when(practicesRepository.getOne(1L)).thenReturn(nova);
 
 		controller.allCourses(model, null, COURSE_NAME, SUBJECT_NAME, 0);
 
 		// o sistema cria e persiste uma prática "Not Presented" ao visitar a página
-		verify(practicesRepository).save(any(Practices.class));
+		ArgumentCaptor<Practices> criada = ArgumentCaptor.forClass(Practices.class);
+		verify(practicesRepository).save(criada.capture());
+		assertSame(student, criada.getValue().getOwner());
+		assertSame(pratica, criada.getValue().getStudyItem());
+		assertEquals("Not Presented", criada.getValue().getPracticeName());
+		assertFalse(criada.getValue().isPresented());
 		verify(studyItemRepository).save(pratica);
 		assertTrue(pratica.getPractices().contains(nova));
 
@@ -214,7 +228,7 @@ public class MoodleControllerTest {
 		course.getInscribedUsers().addAll(Arrays.asList(teacher, student));
 		when(sessionUserComponent.getLoggedUser()).thenReturn(teacher);
 		when(subjectService.getStudyItems(eq(subject), org.mockito.Matchers.anyInt(),
-				any(org.springframework.data.domain.PageRequest.class)))
+				any(PageRequest.class)))
 						.thenReturn(new PageImpl<>(new ArrayList<StudyItem>()));
 		when(subjectService.getPractices(subject)).thenReturn(new ArrayList<>(Arrays.asList(pratica)));
 
@@ -240,8 +254,8 @@ public class MoodleControllerTest {
 		assertEquals(ERROR_VIEW, view);
 	}
 
-	// BUG conhecido: curso inexistente -> NPE em course.getInscribedUsers().
-	// Reproduzido em execução (HTTP 500). Issue #10 no GitHub.
+	// Caracterização: curso inexistente -> NPE em course.getInscribedUsers().
+	// Caracterização do HTTP 500 registrado na Entrega 1 para a rota do Moodle.
 	@Test
 	public void allCourses_unknownCourseThrowsNullPointerException() {
 		when(sessionUserComponent.getLoggedUser()).thenReturn(student);
@@ -251,7 +265,7 @@ public class MoodleControllerTest {
 				() -> controller.allCourses(model, null, "inexistente", SUBJECT_NAME, 0));
 	}
 
-	// BUG conhecido: disciplina inexistente -> NPE em subject.getInternalName()
+	// Caracterização: disciplina inexistente -> NPE em subject.getInternalName()
 	// depois do bloco if (subject != null). Reproduzido em execução (HTTP 500).
 	// Sem issue própria no GitHub; documentado no relatório de execução
 	// (docs/casos-de-teste-manuais-praticas-moodle.md).
@@ -282,7 +296,7 @@ public class MoodleControllerTest {
 		subject.getTeachers().add(teacher);
 		when(sessionUserComponent.getLoggedUser()).thenReturn(teacher);
 
-		chamarPrivado("moduleAction", "delete", COURSE_NAME, SUBJECT_NAME, 1);
+		assertRedirect(chamarPrivado("moduleAction", "delete", COURSE_NAME, SUBJECT_NAME, 1));
 
 		verify(subjectService).deleteModule(subject, 1);
 	}
@@ -329,6 +343,16 @@ public class MoodleControllerTest {
 		verify(subjectService, never()).addModule(subject);
 	}
 
+	@Test
+	public void moduleAction_teacherOutsideSubjectCannotAddModule() throws Exception {
+		when(sessionUserComponent.getLoggedUser()).thenReturn(teacher);
+
+		assertRedirect(chamarPrivado("moduleAction", "add", COURSE_NAME, SUBJECT_NAME, null));
+
+		verify(subjectService, never()).addModule(any(Subject.class));
+		verify(subjectService, never()).deleteModule(any(Subject.class), org.mockito.Matchers.anyInt());
+	}
+
 	// ---- uploadStudyItem: upload de item de estudo ----
 
 	@Test
@@ -338,7 +362,7 @@ public class MoodleControllerTest {
 		MockMultipartFile arquivo = new MockMultipartFile("itemFile", "aula2.pdf", "application/pdf",
 				"conteudo".getBytes());
 
-		chamarPrivado("uploadStudyItem", COURSE_NAME, SUBJECT_NAME, 2, "Aula 2", "pdf", arquivo);
+		assertRedirect(chamarPrivado("uploadStudyItem", COURSE_NAME, SUBJECT_NAME, 2, "Aula 2", "pdf", arquivo));
 
 		verify(studyItemService).createStudyItem(arquivo, subject, 2, "pdf", "Aula 2");
 	}
@@ -352,8 +376,7 @@ public class MoodleControllerTest {
 
 		chamarPrivado("uploadStudyItem", COURSE_NAME, SUBJECT_NAME, 2, "", "pdf", arquivo);
 
-		verify(studyItemService, never()).createStudyItem(any(), eq(subject), org.mockito.Matchers.anyInt(),
-				org.mockito.Matchers.anyString(), org.mockito.Matchers.anyString());
+		verifyZeroInteractions(studyItemService);
 	}
 
 	@Test
@@ -365,11 +388,10 @@ public class MoodleControllerTest {
 
 		chamarPrivado("uploadStudyItem", COURSE_NAME, SUBJECT_NAME, 2, "Aula 2", "pdf", arquivo);
 
-		verify(studyItemService, never()).createStudyItem(any(), eq(subject), org.mockito.Matchers.anyInt(),
-				org.mockito.Matchers.anyString(), org.mockito.Matchers.anyString());
+		verifyZeroInteractions(studyItemService);
 	}
 
-	// Fragilidade latente: usuário anônimo -> NPE em user.isStudent() (os outros
+	// Caracterização da fragilidade latente: usuário anônimo -> NPE em user.isStudent() (os outros
 	// métodos verificam user != null, este não). Em execução a segurança do Spring
 	// intercepta anônimos (302 -> /login); o NPE só ocorre se a configuração mudar.
 	// Sem issue própria no GitHub; documentado no relatório de execução
@@ -384,6 +406,26 @@ public class MoodleControllerTest {
 				() -> chamarPrivado("uploadStudyItem", COURSE_NAME, SUBJECT_NAME, 2, "Aula 2", "pdf", arquivo));
 	}
 
+	@Test
+	public void uploadStudyItem_emptyFileDoesNotCreateItem() throws Exception {
+		subject.getTeachers().add(teacher);
+		when(sessionUserComponent.getLoggedUser()).thenReturn(teacher);
+		MockMultipartFile vazio = new MockMultipartFile("itemFile", new byte[0]);
+
+		assertRedirect(chamarPrivado("uploadStudyItem", COURSE_NAME, SUBJECT_NAME, 2, "Aula 2", "pdf", vazio));
+
+		verifyZeroInteractions(studyItemService);
+	}
+
+	@Test
+	public void uploadStudyItem_teacherOutsideSubjectCannotCreateItem() throws Exception {
+		when(sessionUserComponent.getLoggedUser()).thenReturn(teacher);
+
+		assertRedirect(chamarPrivado("uploadStudyItem", COURSE_NAME, SUBJECT_NAME, 2, "Aula 2", "pdf", arquivoPdf()));
+
+		verifyZeroInteractions(studyItemService);
+	}
+
 	// ---- getStudyItemFile: download de item ou prática ----
 
 	@Test
@@ -392,13 +434,12 @@ public class MoodleControllerTest {
 		when(sessionUserComponent.getLoggedUser()).thenReturn(student);
 		byte[] conteudo = "conteudo-do-item".getBytes();
 		Path arquivo = criarArquivoTemporario(conteudo);
-		when(studyItemService.getStudyItemFile(anyLong(), anyLong(), eq(10L))).thenReturn(arquivo);
+		when(studyItemService.getStudyItemFile(100L, 200L, 10L)).thenReturn(arquivo);
 
 		MockHttpServletResponse res = new MockHttpServletResponse();
 		chamarPrivado("getStudyItemFile", COURSE_NAME, SUBJECT_NAME, 10L, Optional.empty(), res);
 
-		assertArrayEquals(conteudo, res.getContentAsByteArray());
-		assertTrue(res.getHeader("Content-Disposition").contains("aula1.pdf"));
+		assertDownload(res, "aula1.pdf", conteudo);
 	}
 
 	@Test
@@ -412,7 +453,7 @@ public class MoodleControllerTest {
 		MockHttpServletResponse res = new MockHttpServletResponse();
 		chamarPrivado("getStudyItemFile", COURSE_NAME, SUBJECT_NAME, 11L, Optional.of(20L), res);
 
-		assertArrayEquals(conteudo, res.getContentAsByteArray());
+		assertDownload(res, "entrega.pdf", conteudo);
 	}
 
 	@Test
@@ -428,7 +469,7 @@ public class MoodleControllerTest {
 
 		// nada é escrito na resposta e o arquivo do serviço não é consultado
 		assertEquals(0, res.getContentAsByteArray().length);
-		verify(practicesService, never()).getPracticeFile(pratica, entrega);
+		verifyZeroInteractions(practicesService, studyItemService);
 	}
 
 	@Test
@@ -440,6 +481,50 @@ public class MoodleControllerTest {
 		chamarPrivado("getStudyItemFile", "inexistente", SUBJECT_NAME, 10L, Optional.empty(), res);
 
 		assertEquals(0, res.getContentAsByteArray().length);
+		assertNull(res.getHeader("Content-Disposition"));
+		verifyZeroInteractions(practicesService, studyItemService);
+	}
+
+	@Test
+	public void downloadPractice_teacherDownloadsStudentsSubmission() throws Exception {
+		course.getInscribedUsers().add(teacher);
+		subject.getTeachers().add(teacher);
+		course.getSubjects().add(0, new Subject("Outra Disciplina"));
+		Practices outraEntrega = new Practices("Outra entrega");
+		outraEntrega.setPracticeID(21);
+		pratica.getPractices().add(0, outraEntrega);
+		when(sessionUserComponent.getLoggedUser()).thenReturn(teacher);
+		byte[] conteudo = {1, 2, 3};
+		when(practicesService.getPracticeFile(pratica, entrega)).thenReturn(criarArquivoTemporario(conteudo));
+
+		MockHttpServletResponse res = new MockHttpServletResponse();
+		chamarPrivado("getStudyItemFile", COURSE_NAME, SUBJECT_NAME, 11L, Optional.of(20L), res);
+
+		assertDownload(res, "entrega.pdf", conteudo);
+		verify(practicesService).getPracticeFile(pratica, entrega);
+	}
+
+	@Test
+	public void downloadStudyItem_userWithoutEnrollmentCannotAccessFile() throws Exception {
+		when(sessionUserComponent.getLoggedUser()).thenReturn(student);
+
+		assertNoDownload(10L, Optional.empty());
+	}
+
+	@Test
+	public void downloadStudyItem_unknownItemCannotAccessFile() throws Exception {
+		course.getInscribedUsers().add(student);
+		when(sessionUserComponent.getLoggedUser()).thenReturn(student);
+
+		assertNoDownload(99L, Optional.empty());
+	}
+
+	@Test
+	public void downloadPractice_unknownSubmissionCannotAccessFile() throws Exception {
+		course.getInscribedUsers().add(student);
+		when(sessionUserComponent.getLoggedUser()).thenReturn(student);
+
+		assertNoDownload(11L, Optional.of(99L));
 	}
 
 	// ---- modifyStudyItem: salvar/excluir item ----
@@ -449,11 +534,12 @@ public class MoodleControllerTest {
 		when(sessionUserComponent.getLoggedUser()).thenReturn(teacher);
 		when(subjectService.getStudyItem(subject, 10L)).thenReturn(itemDeEstudo);
 
-		chamarPrivado("modifyStudyItem", COURSE_NAME, SUBJECT_NAME, 10L, "Aula 1 renomeada", "video", "save", null);
+		assertRedirect(chamarPrivado("modifyStudyItem", COURSE_NAME, SUBJECT_NAME, 10L, "Aula 1 renomeada", "video", "save", null));
 
 		ArgumentCaptor<StudyItem> salvo = ArgumentCaptor.forClass(StudyItem.class);
 		verify(studyItemService).modifyStudyItem(eq(itemDeEstudo), salvo.capture());
 		assertEquals("Aula 1 renomeada", salvo.getValue().getName());
+		assertEquals("file-video", salvo.getValue().getType());
 	}
 
 	@Test
@@ -461,7 +547,7 @@ public class MoodleControllerTest {
 		when(sessionUserComponent.getLoggedUser()).thenReturn(teacher);
 		when(subjectService.getStudyItem(subject, 10L)).thenReturn(itemDeEstudo);
 
-		chamarPrivado("modifyStudyItem", COURSE_NAME, SUBJECT_NAME, 10L, "x", "x", null, "delete");
+		assertRedirect(chamarPrivado("modifyStudyItem", COURSE_NAME, SUBJECT_NAME, 10L, "x", "x", null, "delete"));
 
 		verify(studyItemService).deleteStudyItem(itemDeEstudo);
 	}
@@ -470,18 +556,23 @@ public class MoodleControllerTest {
 	public void modifyStudyItem_deletePracticeDetachesSubmissionsAndDeletesEverything() throws Exception {
 		when(sessionUserComponent.getLoggedUser()).thenReturn(teacher);
 		when(subjectService.getStudyItem(subject, 11L)).thenReturn(pratica);
+		Practices segundaEntrega = new Practices("Entrega 2");
+		segundaEntrega.setPracticeID(21);
+		segundaEntrega.setOwner(teacher);
+		segundaEntrega.setStudyItem(pratica);
+		pratica.getPractices().add(segundaEntrega);
 
-		chamarPrivado("modifyStudyItem", COURSE_NAME, SUBJECT_NAME, 11L, "x", "x", null, "delete");
+		assertRedirect(chamarPrivado("modifyStudyItem", COURSE_NAME, SUBJECT_NAME, 11L, "x", "x", null, "delete"));
 
 		// as entregas são desvinculadas antes da remoção
 		assertNull(entrega.getStudyItem());
 		assertNull(entrega.getOwner());
+		assertNull(segundaEntrega.getStudyItem());
+		assertNull(segundaEntrega.getOwner());
 		assertTrue(pratica.getPractices().isEmpty());
 		verify(studyItemRepository).delete(pratica);
 
-		ArgumentCaptor<List> removidas = ArgumentCaptor.forClass(List.class);
-		verify(practicesRepository).delete(removidas.capture());
-		assertEquals(Arrays.asList(entrega), removidas.getValue());
+		verify(practicesRepository).delete(Arrays.asList(entrega, segundaEntrega));
 	}
 
 	@Test
@@ -491,35 +582,56 @@ public class MoodleControllerTest {
 
 		chamarPrivado("modifyStudyItem", COURSE_NAME, SUBJECT_NAME, 10L, "novo", "video", null, null);
 
-		verify(studyItemService, never()).modifyStudyItem(eq(itemDeEstudo), any(StudyItem.class));
-		verify(studyItemService, never()).deleteStudyItem(itemDeEstudo);
+		verifyZeroInteractions(studyItemService, studyItemRepository, practicesRepository);
+	}
+
+	@Test
+	public void modifyStudyItem_unknownItemDoesNotDeleteItems() throws Exception {
+		when(sessionUserComponent.getLoggedUser()).thenReturn(teacher);
+
+		assertRedirect(chamarPrivado("modifyStudyItem", COURSE_NAME, SUBJECT_NAME, 99L, "x", "x", null, "delete"));
+
+		verifyZeroInteractions(studyItemService, studyItemRepository, practicesRepository);
 	}
 
 	// ---- updateCalificationPractice: professor dá nota ----
 
 	@Test
 	public void updateCalification_teacherSetsTheGrade() throws Exception {
-		course.getInscribedUsers().addAll(Arrays.asList(teacher, student));
-		when(sessionUserComponent.getLoggedUser()).thenReturn(teacher);
-		when(subjectService.getStudyItem(subject, 11L)).thenReturn(pratica);
-
-		chamarPrivado("updateCalificationPractice", COURSE_NAME, SUBJECT_NAME, 11L, 20L, 8.5);
-
-		assertEquals(8.5, entrega.getCalification(), 0.001);
-		assertTrue(entrega.isCorrected());
-		verify(practicesRepository).save(entrega);
+		assertTeacherCanSetGrade(8.5);
 	}
 
 	@Test
 	public void updateCalification_studentCannotSetGrades() throws Exception {
 		course.getInscribedUsers().add(student);
 		when(sessionUserComponent.getLoggedUser()).thenReturn(student);
-		when(subjectService.getStudyItem(subject, 11L)).thenReturn(pratica);
+		when(subjectService.checkForSubject(student, COURSE_NAME, SUBJECT_NAME)).thenReturn(subject);
 
-		chamarPrivado("updateCalificationPractice", COURSE_NAME, SUBJECT_NAME, 11L, 20L, 8.5);
+		assertRedirect(chamarPrivado("updateCalificationPractice", COURSE_NAME, SUBJECT_NAME, 11L, 20L, 8.5));
 
 		assertEquals(0.0, entrega.getCalification(), 0.001);
-		verify(practicesRepository, never()).save(entrega);
+		assertFalse(entrega.isCorrected());
+		verifyZeroInteractions(practicesRepository);
+	}
+
+	@Test
+	public void updateCalification_teacherCanSetMinimumGrade() throws Exception {
+		assertTeacherCanSetGrade(0.0);
+	}
+
+	@Test
+	public void updateCalification_teacherCanSetMaximumGrade() throws Exception {
+		assertTeacherCanSetGrade(10.0);
+	}
+
+	@Test
+	public void updateCalification_unknownSubmissionDoesNotChangeGrades() throws Exception {
+		course.getInscribedUsers().add(teacher);
+		when(sessionUserComponent.getLoggedUser()).thenReturn(teacher);
+
+		assertRedirect(chamarPrivado("updateCalificationPractice", COURSE_NAME, SUBJECT_NAME, 11L, 99L, 8.5));
+
+		assertGradeUnchanged();
 	}
 
 	// ---- modifyPractice: aluno renomeia/reenvia a prática ----
@@ -527,14 +639,20 @@ public class MoodleControllerTest {
 	@Test
 	public void modifyPractice_studentRenamesAndUploadsTheFile() throws Exception {
 		course.getInscribedUsers().add(student);
+		course.getSubjects().add(0, new Subject("Outra Disciplina"));
+		Practices outraEntrega = new Practices("Outra entrega");
+		outraEntrega.setPracticeID(21);
+		pratica.getPractices().add(0, outraEntrega);
 		when(sessionUserComponent.getLoggedUser()).thenReturn(student);
 		MockMultipartFile arquivo = new MockMultipartFile("itemFile", "entrega-final.pdf", "application/pdf",
 				"minha entrega".getBytes());
 
-		chamarPrivado("modifyPractice", COURSE_NAME, SUBJECT_NAME, 11L, 20L, "Entrega final", arquivo);
+		assertRedirect(chamarPrivado("modifyPractice", COURSE_NAME, SUBJECT_NAME, 11L, 20L, "Entrega final", arquivo));
 
 		assertEquals("Entrega final", entrega.getPracticeName());
 		assertTrue(entrega.isPresented());
+		assertEquals("Outra entrega", outraEntrega.getPracticeName());
+		assertFalse(outraEntrega.isPresented());
 		verify(practicesRepository).save(entrega);
 		verify(practicesService).createSubmissionFile(student, pratica, entrega, arquivo);
 	}
@@ -549,7 +667,8 @@ public class MoodleControllerTest {
 		chamarPrivado("modifyPractice", COURSE_NAME, SUBJECT_NAME, 11L, 20L, "", arquivo);
 
 		assertEquals("Entrega 1", entrega.getPracticeName());
-		verify(practicesRepository, never()).save(entrega);
+		assertFalse(entrega.isPresented());
+		verifyZeroInteractions(practicesRepository, practicesService);
 	}
 
 	@Test
@@ -557,18 +676,103 @@ public class MoodleControllerTest {
 		course.getInscribedUsers().add(teacher);
 		when(sessionUserComponent.getLoggedUser()).thenReturn(teacher);
 
-		chamarPrivado("modifyPractice", COURSE_NAME, SUBJECT_NAME, 11L, 20L, "Tentativa", null);
+		chamarPrivado("modifyPractice", COURSE_NAME, SUBJECT_NAME, 11L, 20L, "Tentativa", arquivoPdf());
 
 		assertEquals("Entrega 1", entrega.getPracticeName());
-		verify(practicesRepository, never()).save(entrega);
+		assertFalse(entrega.isPresented());
+		verifyZeroInteractions(practicesRepository, practicesService);
+	}
+
+	@Test
+	public void modifyPractice_studentWithoutEnrollmentCannotSubmit() throws Exception {
+		when(sessionUserComponent.getLoggedUser()).thenReturn(student);
+
+		assertNoSubmissionChange(20L);
+	}
+
+	@Test
+	public void modifyPractice_unknownSubmissionDoesNotChangeExistingSubmission() throws Exception {
+		course.getInscribedUsers().add(student);
+		when(sessionUserComponent.getLoggedUser()).thenReturn(student);
+
+		assertNoSubmissionChange(99L);
+	}
+
+	@Test
+	public void modifyPractice_renameOfExistingSubmissionDoesNotReplaceFile() throws Exception {
+		course.getInscribedUsers().add(student);
+		entrega.setPresented(true);
+		when(sessionUserComponent.getLoggedUser()).thenReturn(student);
+		MockMultipartFile vazio = new MockMultipartFile("itemFile", new byte[0]);
+
+		assertRedirect(chamarPrivado("modifyPractice", COURSE_NAME, SUBJECT_NAME, 11L, 20L, "Novo nome", vazio));
+
+		assertEquals("Novo nome", entrega.getPracticeName());
+		assertEquals("entrega.pdf", entrega.getOriginalName());
+		verify(practicesRepository).save(entrega);
+		verifyZeroInteractions(practicesService);
 	}
 
 	// ---- auxiliares ----
 
+	private void assertRedirect(ModelAndView mav) {
+		assertEquals("redirect:/moodle/" + COURSE_NAME + "/" + SUBJECT_NAME, mav.getViewName());
+	}
+
+	private void assertDownload(MockHttpServletResponse res, String nome, byte[] conteudo) {
+		assertArrayEquals(conteudo, res.getContentAsByteArray());
+		String disposition = res.getHeader("Content-Disposition");
+		assertNotNull(disposition);
+		assertTrue(disposition.startsWith("attachment"));
+		assertTrue(disposition.endsWith(nome));
+		assertEquals("application/octet-stream", res.getContentType());
+		assertEquals(Integer.toString(conteudo.length), res.getHeader("Content-Length"));
+	}
+
+	private void assertNoDownload(long itemId, Optional<Long> entregaId) throws Exception {
+		MockHttpServletResponse res = new MockHttpServletResponse();
+
+		chamarPrivado("getStudyItemFile", COURSE_NAME, SUBJECT_NAME, itemId, entregaId, res);
+
+		assertEquals(0, res.getContentAsByteArray().length);
+		assertNull(res.getHeader("Content-Disposition"));
+		verifyZeroInteractions(practicesService, studyItemService);
+	}
+
+	private void assertTeacherCanSetGrade(double nota) throws Exception {
+		course.getInscribedUsers().addAll(Arrays.asList(teacher, student));
+		subject.getTeachers().add(teacher);
+		entrega.setCalification(7.0);
+		when(sessionUserComponent.getLoggedUser()).thenReturn(teacher);
+
+		assertRedirect(chamarPrivado("updateCalificationPractice", COURSE_NAME, SUBJECT_NAME, 11L, 20L, nota));
+
+		assertEquals(nota, entrega.getCalification(), 0.001);
+		assertTrue(entrega.isCorrected());
+		verify(practicesRepository).save(entrega);
+	}
+
+	private void assertGradeUnchanged() {
+		assertEquals(0.0, entrega.getCalification(), 0.001);
+		assertFalse(entrega.isCorrected());
+		verifyZeroInteractions(practicesRepository);
+	}
+
+	private void assertNoSubmissionChange(long entregaId) throws Exception {
+		assertRedirect(chamarPrivado("modifyPractice", COURSE_NAME, SUBJECT_NAME, 11L, entregaId, "Novo nome", arquivoPdf()));
+
+		assertEquals("Entrega 1", entrega.getPracticeName());
+		assertFalse(entrega.isPresented());
+		verifyZeroInteractions(practicesRepository, practicesService);
+	}
+
+	private MockMultipartFile arquivoPdf() {
+		return new MockMultipartFile("itemFile", "arquivo.pdf", "application/pdf", new byte[] {1, 2, 3});
+	}
+
 	private Path criarArquivoTemporario(byte[] conteudo) throws IOException {
-		Path arquivo = Files.createTempFile("teste-download", ".bin");
+		Path arquivo = pastaTemporaria.resolve("teste-download.bin");
 		Files.write(arquivo, conteudo);
-		arquivo.toFile().deleteOnExit();
 		return arquivo;
 	}
 

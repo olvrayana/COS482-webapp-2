@@ -6,7 +6,7 @@ Fork do projeto [AMICOurses](https://github.com/analpa1997/AMICOurses) usado pel
 
 | Integrante | Tarefas (Entrega 2) |
 | --- | --- |
-| Gabriella Lima | _(a preencher)_ |
+| Gabriella Lima | Testes unitários do `MoodleController` com Mockito, cobertura JaCoCo e análise de mutação com PIT. |
 | Beatriz Farias | Teste de integração do `AdminController`; teste E2E de inscrição em curso (Playwright); testes unitários aprimorados do `AdminController`; análise estrutural (97,22% todas-arestas) e de mutação (PIT 93%) no `AdminController`; correções do SonarQube no `StudyItemService` (injeção por construtor e path injection) |
 | Rayana Oliveira |Testes unitários do SignUpController (21 testes); testes de integração do SignUpController (7 testes); teste E2E com HtmlUnitDriver (SignUpE2ETest); avaliação ISO/IEC 25010:2023; análise estrutural (100% desvios/linhas) e de mutação (PIT 100%) no SignUpController; correções do SonarQube no SignUpController (injeção por construtor e método HTTP explícito em /signup) |
 | Thomas Cardoso | Testes unitários aprimorados com Mockito (`UserServiceTest`); teste de integração (`UserServiceIntegrationTest`); avaliação ISO/IEC 25010; teste E2E + teste não funcional opcional (Playwright); análise estrutural (100% todas-arestas) e de mutação (PIT 96%) no `UserService` |
@@ -19,6 +19,9 @@ Fork do projeto [AMICOurses](https://github.com/analpa1997/AMICOurses) usado pel
 | [AdminControllerTest.java](AMICOServer/src/test/java/com/example/demo/controllers/AdminControllerTest.java) | Suíte unitária do `AdminController` ampliada de 21 para 27 testes: limites de username (4/5/15/16 caracteres), caracteres especiais, edição parcial do curso, exclusão que preserva as outras matrículas, painel com listas vazias e propagação de exceção do `CourseService`.| Beatriz Farias |
 | [UserServiceTest.java](AMICOServer/src/test/java/com/example/demo/controllers/UserServiceTest.java) | Suíte unitária JUnit 5 + Mockito expandida para 31 testes com isolamento de repositórios/serviços e sistema de arquivos (`@TempDir`), validação de hash BCrypt, AVL completa e cobertura de `getImgPath` e `saveImg`. | Thomas Cardoso |
 | [SignUpControllerTest.java](AMICOServer/src/test/java/com/example/demo/controllers/SignUpControllerTest.java) | Suíte unitária do 'SignUpController' expandida para 21 testes cobrindo GET /signup, POST /registered, validações de campos, senhas, e-mail, username e duplicidade. | Rayana Oliveira |
+| [MoodleControllerTest.java](AMICOServer/src/test/java/com/example/demo/controllers/MoodleControllerTest.java) | Suíte ampliada de 29 para 43 testes. Cobre permissões, seleção e download de entregas, limites válidos de nota e envio de arquivos. | Gabriella Lima |
+
+O [relatório do MoodleController](docs/tecnicas-teste-cobertura-mutacao-moodle-controller.md) compara a [evidência inicial](artifacts/baseline-moodle-entrega2-323d460.zip) com a [evidência final](artifacts/moodle-testes-unitarios-entrega2-final.zip). A versão final cobre **137/154 branches (88,96%)** e mata **92/94 mutantes (97,87%)**.
 
 ## 2. Testes de integração
 
@@ -175,8 +178,8 @@ Os defeitos encontrados nos testes estão reportados nas issues do repositório:
 - [#13](https://github.com/olvrayana/COS482-webapp-2/issues/13) - Nota de prática aceita qualquer valor via endpoint (sem validação de faixa no servidor)
 - [#14](https://github.com/olvrayana/COS482-webapp-2/issues/14) - Prática pode ser marcada como entregue com arquivo vazio (modifyPractice)
 - [#16](https://github.com/olvrayana/COS482-webapp-2/issues/16) - count() usado como ID ao criar submissão Not Presented (allCourses)
-- [#10](https://github.com/olvrayana/COS482-webapp-2/issues/10) - Página de um curso inexistente retorna erro 500 em vez de 404
-- Demais defeitos observados (NPE com disciplina inexistente, fragilidade do upload anônimo, download bloqueado com 200 vazio) estão documentados no [relatório de execução dos casos manuais](docs/casos-de-teste-manuais-praticas-moodle.md) e nos comentários dos testes
+- [#10](https://github.com/olvrayana/COS482-webapp-2/issues/10) - A página pública `/course/{internalName}` retorna erro 500 para curso inexistente em `CourseInformationController`.
+- Os NPEs de curso e disciplina inexistentes em `MoodleController.allCourses` (rota `/moodle/{curso}/{disciplina}`), a fragilidade do upload anônimo e o download bloqueado com 200 vazio estão documentados no [relatório de execução dos casos manuais](docs/casos-de-teste-manuais-praticas-moodle.md) e nos comentários dos testes.
 
 ### Como executar os testes
 
