@@ -60,7 +60,7 @@ export class UserJourneyPage {
   }
 
   async openOwnProfile(expectedUsername: string): Promise<void> {
-    await this.page.getByText('My Profile').click();
+    await this.page.getByRole('link', { name: 'My Profile', exact: true }).click();
     await expect(this.page).toHaveURL(new RegExp(`/profile/${expectedUsername.toLowerCase()}$`));
     await expect(this.page.locator('#name')).toHaveText(expectedUsername);
   }
