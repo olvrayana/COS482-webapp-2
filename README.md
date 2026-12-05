@@ -6,7 +6,7 @@ Fork do projeto [AMICOurses](https://github.com/analpa1997/AMICOurses) usado pel
 
 | Integrante | Tarefas (Entrega 2) |
 | --- | --- |
-| Gabriella Lima | Testes unitários do `MoodleController` com Mockito, cobertura JaCoCo e análise de mutação com PIT. |
+| Gabriella Lima | Testes unitários do `MoodleController` com Mockito, cobertura JaCoCo, análise de mutação com PIT e testes de integração com MockMvc e H2. |
 | Beatriz Farias | Teste de integração do `AdminController`; teste E2E de inscrição em curso (Playwright); testes unitários aprimorados do `AdminController`; análise estrutural (97,22% todas-arestas) e de mutação (PIT 93%) no `AdminController`; correções do SonarQube no `StudyItemService` (injeção por construtor e path injection) |
 | Rayana Oliveira |Testes unitários do SignUpController (21 testes); testes de integração do SignUpController (7 testes); teste E2E com HtmlUnitDriver (SignUpE2ETest); avaliação ISO/IEC 25010:2023; análise estrutural (100% desvios/linhas) e de mutação (PIT 100%) no SignUpController; correções do SonarQube no SignUpController (injeção por construtor e método HTTP explícito em /signup) |
 | Thomas Cardoso | Testes unitários aprimorados com Mockito (`UserServiceTest`); teste de integração (`UserServiceIntegrationTest`); avaliação ISO/IEC 25010; teste E2E + teste não funcional opcional (Playwright); análise estrutural (100% todas-arestas) e de mutação (PIT 96%) no `UserService` |
@@ -30,6 +30,7 @@ O [relatório do MoodleController](docs/tecnicas-teste-cobertura-mutacao-moodle-
 | [AdminControllerIntegrationTest.java](AMICOServer/src/test/java/com/example/demo/controllers/AdminControllerIntegrationTest.java) | Classe de teste de integração do `AdminController`: contexto Spring completo (`@SpringBootTest` + `MockMvc`), sem mocks, login real e verificação no banco H2. Cobre criação de professor e edição de curso pelo admin e a recusa para aluno. | Beatriz Farias |
 | [UserServiceIntegrationTest.java](AMICOServer/src/test/java/com/example/demo/controllers/UserServiceIntegrationTest.java) | Testes de integração do `UserService` (`@SpringBootTest` + `MockMvc`, sem mocks): persistência H2 + BCrypt, `SignUpController` -> `UserService` -> login real, `UsersRestController` (`PUT/GET/DELETE`), upload/leitura real de foto em disco, RBAC (`401`/`403`) e exclusão em cascata com cursos e práticas. | Thomas Cardoso |
 | [SignUpControllerIntegrationTest.java](AMICOServer/src/test/java/com/example/demo/controllers/SignUpControllerIntegrationTest.java) | Classe de teste de integração do SignUpController (7 testes): fluxo completo de cadastro, validação de erros/duplicidade no banco e integração com login. | Rayana Oliveira |
+| [MoodleControllerIntegrationTest.java](AMICOServer/src/test/java/com/example/demo/controllers/MoodleControllerIntegrationTest.java) | Seis cenários com login real, persistência H2 e arquivos de teste. Cobrem envio e download, correção, proteção de entrega alheia, adição de módulo e exclusão de atividade. [Relatório](docs/testes-integracao-moodle-controller.md) · [Evidências](artifacts/moodle-testes-integracao-entrega2.txt). | Gabriella Lima |
 
 ## 3. Medidas dos atributos de qualidade (ISO/IEC 25010)
 
