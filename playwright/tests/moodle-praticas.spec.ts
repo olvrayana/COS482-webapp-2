@@ -3,6 +3,13 @@ import { UserJourneyPage } from '../pages/user-journey.page';
 
 test.setTimeout(60_000);
 
+async function selecionarEvaluation(page: Page) {
+  // O link é renderizado antes de o Bootstrap registrar o controle da aba.
+  await page.waitForFunction(() => typeof Reflect.get(window, 'jQuery')?.fn?.tab === 'function');
+  await page.getByRole('link', { name: 'Evaluation', exact: true }).click();
+  await expect(page.locator('#evaluation')).toBeVisible();
+}
+
 async function abrirAvaliacao(page: Page, usuario: string, senha: string) {
   const jornada = new UserJourneyPage(page);
   await jornada.login(usuario, senha);
@@ -10,7 +17,7 @@ async function abrirAvaliacao(page: Page, usuario: string, senha: string) {
   const curso = page.locator('#inscribed-courses li').filter({ hasText: 'Introduction to AI' });
   await curso.getByRole('button').click();
   await page.getByRole('button', { name: 'History of AI', exact: true }).click();
-  await page.getByRole('link', { name: 'Evaluation', exact: true }).click();
+  await selecionarEvaluation(page);
 }
 
 function enunciado(page: Page, numero: number) {
@@ -37,7 +44,7 @@ async function reenviar(page: Page, atividade: Locator, entrega: string, arquivo
   await atividade.locator('[name="newName"]').fill(entrega);
   await atividade.locator('[name="itemFile"]').setInputFiles({ name: arquivo, mimeType: 'text/plain', buffer });
   await atividade.getByRole('button', { name: /^(Modify|Save)$/ }).click();
-  await page.getByRole('link', { name: 'Evaluation', exact: true }).click();
+  await selecionarEvaluation(page);
 }
 
 test('Moodle: aluno reenvia Practice 2 e baixa o novo arquivo', async ({ page }, testInfo) => {
@@ -52,8 +59,8 @@ test('Moodle: aluno reenvia Practice 2 e baixa o novo arquivo', async ({ page },
 
   try {
     await reenviar(page, atividade, novoNome, 'practice-2-reenvio.txt', novoConteudo);
-    await page.reload();
-    await page.getByRole('link', { name: 'Evaluation', exact: true }).click();
+    await page.reload({ waitUntil: 'commit' });
+    await selecionarEvaluation(page);
     const novoLink = atividade.getByRole('link', { name: novoNome, exact: true });
     await expect(novoLink).toBeVisible();
     expect(await baixar(page, novoLink)).toEqual(novoConteudo);
@@ -78,11 +85,13 @@ test('Moodle: professor altera a nota da Practice 1 e aluno consulta', async ({ 
   await expect(nota).toHaveValue('5.25');
 
   try {
-    await nota.fill('8.5');
-    await salvar.click();
-    await page.reload();
-    await page.getByRole('link', { name: 'Evaluation', exact: true }).click();
-    await expect(nota).toHaveValue('8.5');
+    await test.step('Salvar a nota e conferir após recarregar', async () => {
+      await nota.fill('8.5');
+      await salvar.click();
+      await page.reload({ waitUntil: 'commit' });
+      await selecionarEvaluation(page);
+      await expect(nota).toHaveValue('8.5');
+    });
     await page.screenshot({ path: testInfo.outputPath('practice-1-professor.png') });
 
     const aluno = await browser.newContext({ baseURL, recordVideo: { dir: testInfo.outputPath('video-aluno') } });
@@ -97,9 +106,10 @@ test('Moodle: professor altera a nota da Practice 1 e aluno consulta', async ({ 
       await aluno.close();
     }
   } finally {
+    await selecionarEvaluation(page);
     await nota.fill('5.25');
     await salvar.click();
-    await page.getByRole('link', { name: 'Evaluation', exact: true }).click();
+    await selecionarEvaluation(page);
     await expect(nota).toHaveValue('5.25');
   }
 });
