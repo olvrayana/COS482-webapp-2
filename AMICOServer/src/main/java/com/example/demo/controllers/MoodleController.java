@@ -3,6 +3,7 @@ package com.example.demo.controllers;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -13,13 +14,13 @@ import java.util.Optional;
 import javax.annotation.PostConstruct;
 import javax.servlet.http.HttpServletResponse;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.annotation.Order;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.util.FileCopyUtils;
+import org.springframework.util.StreamUtils;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
@@ -36,38 +37,34 @@ import com.example.demo.studyItem.StudyItem;
 import com.example.demo.studyItem.StudyItemRepository;
 import com.example.demo.studyItem.StudyItemService;
 import com.example.demo.subject.Subject;
-import com.example.demo.subject.SubjectRepository;
 import com.example.demo.subject.SubjectService;
 import com.example.demo.user.SessionUserComponent;
 import com.example.demo.user.User;
-import com.example.demo.user.UserRepository;
 
 @Controller
 public class MoodleController {
 
-	@Autowired
-	private CourseRepository courseRepository;
-	@Autowired
-	private UserRepository userRepository;
-	@Autowired
-	private SubjectRepository subjectRepository;
-	@Autowired
-	private StudyItemRepository studyItemRepository;
-	@Autowired
-	private PracticesRepository practicesRepository;
-	
+	private final CourseRepository courseRepository;
+	private final StudyItemRepository studyItemRepository;
+	private final PracticesRepository practicesRepository;
+	private final SubjectService subjectService;
+	private final StudyItemService studyItemService;
+	private final PracticesService practicesService;
+	private final SessionUserComponent sessionUserComponent;
 
-	@Autowired
-	private SubjectService subjectService;
-	@Autowired
-	private StudyItemService studyItemService;
-	@Autowired 
-	private PracticesService practicesService;
+	public MoodleController(CourseRepository courseRepository, StudyItemRepository studyItemRepository,
+			PracticesRepository practicesRepository, SubjectService subjectService, StudyItemService studyItemService,
+			PracticesService practicesService, SessionUserComponent sessionUserComponent) {
+		this.courseRepository = courseRepository;
+		this.studyItemRepository = studyItemRepository;
+		this.practicesRepository = practicesRepository;
+		this.subjectService = subjectService;
+		this.studyItemService = studyItemService;
+		this.practicesService = practicesService;
+		this.sessionUserComponent = sessionUserComponent;
+	}
 
-	@Autowired
-	private SessionUserComponent sessionUserComponent;
-
-	@RequestMapping("/moodle/{courseInternalName}/{subjectInternalName}")
+	@GetMapping("/moodle/{courseInternalName}/{subjectInternalName}")
 	public String allCourses(Model model, Pageable pages, @PathVariable String courseInternalName,
 			@PathVariable String subjectInternalName, @RequestParam(value = "page", defaultValue = "0") int page) {
 		User user = sessionUserComponent.getLoggedUser();
@@ -221,7 +218,7 @@ public class MoodleController {
 		return new ModelAndView("redirect:/moodle/" + courseInternalName + "/" + subjectInternalName);
 	}
 
-	@RequestMapping({ "/moodle/download/studyItem/{courseInternalName}/{subjectInternalName}/{studyItemID}",
+	@GetMapping({ "/moodle/download/studyItem/{courseInternalName}/{subjectInternalName}/{studyItemID}",
 			"/moodle/download/studyItem/{courseInternalName}/{subjectInternalName}/{studyItemID}/{practiceID}" })
 	private void getStudyItemFile(@PathVariable String courseInternalName, @PathVariable String subjectInternalName,
 			@PathVariable Long studyItemID, @PathVariable Optional<Long> practiceID, HttpServletResponse res)
@@ -259,7 +256,9 @@ public class MoodleController {
 							res.setContentType("application/octet-stream");
 							res.setContentLength((int) filePath.toFile().length());
 
-							FileCopyUtils.copy(Files.newInputStream(filePath), res.getOutputStream());
+							try (InputStream input = Files.newInputStream(filePath)) {
+								StreamUtils.copy(input, res.getOutputStream());
+							}
 
 							/* A practice */
 						} else {
@@ -277,7 +276,9 @@ public class MoodleController {
 										"attachment; filename = " + practice.getOriginalName());
 								res.setContentType("application/octet-stream");
 								res.setContentLength((int) filePath.toFile().length());
-								FileCopyUtils.copy(Files.newInputStream(filePath), res.getOutputStream());
+								try (InputStream input = Files.newInputStream(filePath)) {
+									StreamUtils.copy(input, res.getOutputStream());
+								}
 							}
 						}
 					}

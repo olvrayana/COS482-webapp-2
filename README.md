@@ -76,6 +76,8 @@ O [relatório do MoodleController](docs/tecnicas-teste-cobertura-mutacao-moodle-
 
 ## 8. Relatório de inspeção de código (SonarQube): prints antes e depois das correções, ao menos uma classe por integrante
 
+**MoodleController** (Gabriella Lima) · [Relatório de inspeção](docs/inspecao-moodle-controller.md) · Referência oficial com 14 ocorrências na `master`: [JSON](sonarqube-analysis/moodle-controller-issues/before-fix/issues-moodle-master.json), [S2095](sonarqube-analysis/moodle-controller-issues/before-fix/s2095-stream-download.png), [S6813](sonarqube-analysis/moodle-controller-issues/before-fix/s6813-injecao-por-campo.png) e [S3752](sonarqube-analysis/moodle-controller-issues/before-fix/s3752-metodo-http.png) · Regressão local após as correções: [JaCoCo](sonarqube-analysis/moodle-controller-issues/after-fix/jacoco-moodle-unitario.xml) e [PIT](sonarqube-analysis/moodle-controller-issues/after-fix/pit-moodle-unitario.xml).
+
 | Arquivo | Descrição | Responsável |
 | --- | --- | --- |
 | [Análise inicial: visão geral](sonarqube-analysis/initial-analysis/overview-analysis-master-branch.png) e [todas as issues](sonarqube-analysis/initial-analysis/all-issues-master-branch.png) | Análise da branch `master` antes das correções. | Beatriz Farias |
