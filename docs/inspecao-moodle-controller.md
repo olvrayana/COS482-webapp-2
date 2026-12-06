@@ -34,36 +34,32 @@ Capturas oficiais iniciais por regra:
 [S3752](../sonarqube-analysis/moodle-controller-issues/before-fix/s3752-metodo-http.png).
 O JSON registra todas as instâncias e suas linhas.
 
-## Confirmação posterior
+## Confirmação oficial em código completo
 
-Após a revisão, um push da branch aciona o [workflow CI](../.github/workflows/ci.yml).
-Ele roda `verify` com JDK 8 e o scanner Maven `4.0.0.4121` com JDK 21, usando
-as variáveis do projeto e o segredo `SONAR_TOKEN`. Registre o SHA analisado,
-o perfil Java e o filtro do arquivo. A branch de curta duração e a análise
-de PR podem mostrar apenas código novo. Uma lista vazia nesses recortes é
-insuficiente para comparar as 14 ocorrências iniciais. Para confirmar antes
-de qualquer merge, o grupo pode usar uma branch de análise de longa duração
-com o mesmo perfil e um filtro de código completo, se a configuração do
-projeto permitir. A outra opção é colher a confirmação na análise de código
-completo após a integração aprovada.
+O SonarQube Cloud analisou o commit `ec72ac6` na `master`, após a
+integração do PR #30. O **Quality Gate ficou OK** e a consulta de código
+completo para `MoodleController.java` confirmou a redução de **14 para
+1 ocorrência aberta**.
 
-O SonarQube Cloud processou a revisão corrigida `6800240` com sucesso e
-registrou Quality Gate `OK`. Os logs das duas revisões registram o perfil
-Java `Sonar way core`. A [evidência da execução posterior](../sonarqube-analysis/moodle-controller-issues/after-fix/analise-sonar-6800240.json)
-vincula o SHA à tarefa oficial. Após o processamento, a API retornou
-`violations: 0` para o arquivo na branch curta `testes-moodle`. Essa
-medida representa o escopo da branch curta. A baixa das 13 ocorrências
-permanece pendente de confirmação em código completo.
+| Regra | Referência inicial (`2b9c56f`) | Após a integração (`ec72ac6`) |
+| --- | ---: | ---: |
+| S2095 | 2 | 0 |
+| S6813 | 9 | 0 |
+| S3752 | 3 | 1 |
+| **Total** | **14** | **1** |
 
-Após a integração autorizada, aguarde o CI da `master` e confira o SHA no
-Sonar. Em **Issues**, selecione `master`, o código completo e o mesmo
-`MoodleController.java`. Registre o perfil, as contagens e os estados
-das regras S2095, S6813 e S3752. Preserve o novo JSON e as capturas da
-lista e das ocorrências remanescentes em `after-fix/`. Compare-os com
-os 14 casos da referência inicial.
+A ocorrência restante de S3752 está em `moduleAction`, na linha 164.
+A [captura oficial da lista filtrada](../sonarqube-analysis/moodle-controller-issues/after-fix/master-ec72ac6-overview.png)
+mostra uma ocorrência aberta no arquivo. A
+[captura do detalhe](../sonarqube-analysis/moodle-controller-issues/after-fix/master-ec72ac6-moduleAction.png)
+identifica a regra e a linha.
+O [JSON da análise na master](../sonarqube-analysis/moodle-controller-issues/after-fix/analise-sonar-master-ec72ac6.json)
+registra a revisão, o Quality Gate e o resultado da consulta. A
+[análise de `6800240` na branch curta](../sonarqube-analysis/moodle-controller-issues/after-fix/analise-sonar-6800240.json)
+permanece como evidência histórica daquele escopo.
 
 [CI da referência](https://github.com/olvrayana/COS482-webapp-2/actions/runs/47462680952) ·
-[CI da correção](https://github.com/olvrayana/COS482-webapp-2/actions/runs/47552873424).
+[CI da master integrada](https://github.com/olvrayana/COS482-webapp-2/actions/runs/47685368402).
 
 ## Regressão
 
@@ -101,6 +97,9 @@ antes de registrar o encerramento do Maven. O empacotamento foi retomado
 separadamente com `verify -DskipTests`, usando a mesma árvore compilada.
 No GitHub Actions, o `sh mvnw -B verify` completo de `6800240`
 terminou com `BUILD SUCCESS` e os mesmos 185 aprovados.
+Após a integração, o [CI Maven da master](https://github.com/olvrayana/COS482-webapp-2/actions/runs/47685368402)
+também terminou com `BUILD SUCCESS`, com 185 testes aprovados e zero
+falhas, erros ou ignorados.
 
 O Playwright usou o canal Chrome instalado em Windows, o servidor
 empacotado na porta 8000, H2 em memória e uma cópia dos arquivos de
@@ -109,3 +108,6 @@ Após os testes, o SHA-256 do arquivo original da Practice 2 na cópia
 descartável coincidiu com o do arquivo do projeto.
 O [workflow E2E da correção](https://github.com/olvrayana/COS482-webapp-2/actions/runs/47552873417)
 também passou com 10 testes, usando o Chromium padrão do grupo.
+Após a inclusão do teste de confidencialidade, o
+[workflow E2E da master](https://github.com/olvrayana/COS482-webapp-2/actions/runs/47685368212)
+aprovou os 11 testes da suíte em `ec72ac6`.
