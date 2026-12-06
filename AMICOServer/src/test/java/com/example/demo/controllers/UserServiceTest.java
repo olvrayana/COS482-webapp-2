@@ -76,6 +76,7 @@ public class UserServiceTest {
 	@BeforeEach
 	public void setUp() {
 		MockitoAnnotations.initMocks(this);
+		userService.configureDependencies(userRepository, practicesRepository, practicesService);
 		originalUserDir = System.getProperty("user.dir");
 
 		existingUser = new User("usuario_antigo", EXISTING_PASSWORD, "antigo@exemplo.com.br", true);

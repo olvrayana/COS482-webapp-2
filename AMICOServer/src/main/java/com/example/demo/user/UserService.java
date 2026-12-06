@@ -11,6 +11,7 @@ import java.util.List;
 import javax.mail.internet.AddressException;
 import javax.mail.internet.InternetAddress;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -31,11 +32,12 @@ public class UserService {
 	int MAXLENGTHINTERESTS = 50;
 	int MAXLENGTHURL = 80;
 
-	private final UserRepository userRepository;
-	private final PracticesRepository practicesRepository;
-	private final PracticesService practicesService;
+	private UserRepository userRepository;
+	private PracticesRepository practicesRepository;
+	private PracticesService practicesService;
 
-	public UserService(UserRepository userRepository, PracticesRepository practicesRepository,
+	@Autowired
+	public void configureDependencies(UserRepository userRepository, PracticesRepository practicesRepository,
 			PracticesService practicesService) {
 		this.userRepository = userRepository;
 		this.practicesRepository = practicesRepository;
