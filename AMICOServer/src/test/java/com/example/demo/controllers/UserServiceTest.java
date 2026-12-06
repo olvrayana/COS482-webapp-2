@@ -76,6 +76,7 @@ public class UserServiceTest {
 	@BeforeEach
 	public void setUp() {
 		MockitoAnnotations.initMocks(this);
+		userService.configureDependencies(userRepository, practicesRepository, practicesService);
 		originalUserDir = System.getProperty("user.dir");
 
 		existingUser = new User("usuario_antigo", EXISTING_PASSWORD, "antigo@exemplo.com.br", true);
@@ -112,6 +113,7 @@ public class UserServiceTest {
 		assertFalse(userService.passwordMatch("123456789012345", "123456789012345"));
 		assertFalse(userService.passwordMatch(null, "12345678"));
 		assertFalse(userService.passwordMatch("12345678", null));
+		assertFalse(userService.passwordMatch(null, null));
 	}
 
 	// --- correctName (Particionamento de Equivalência + Análise de Valor Limite) ---

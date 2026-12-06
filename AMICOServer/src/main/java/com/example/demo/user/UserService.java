@@ -7,7 +7,6 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 
 import javax.mail.internet.AddressException;
 import javax.mail.internet.InternetAddress;
@@ -33,12 +32,17 @@ public class UserService {
 	int MAXLENGTHINTERESTS = 50;
 	int MAXLENGTHURL = 80;
 
-	@Autowired
-	UserRepository userRepository;
-	@Autowired
-	PracticesRepository practicesRepository;
-	@Autowired
+	private UserRepository userRepository;
+	private PracticesRepository practicesRepository;
 	private PracticesService practicesService;
+
+	@Autowired
+	public void configureDependencies(UserRepository userRepository, PracticesRepository practicesRepository,
+			PracticesService practicesService) {
+		this.userRepository = userRepository;
+		this.practicesRepository = practicesRepository;
+		this.practicesService = practicesService;
+	}
 
 	public User checkUser(String username, String password, String repeatPassword, String userMail, boolean admin) {
 		if (passwordMatch(password, repeatPassword) && correctName(username) && isValidEmailAddress(userMail)
@@ -152,7 +156,7 @@ public class UserService {
 	}
 
 	public boolean passwordMatch(String s1, String s2) {
-		return (Objects.equals(s1, s2) && s1.length() > 7 && s1.length() < 15);
+		return (s1 != null && s1.equals(s2) && s1.length() > 7 && s1.length() < 15);
 	}
 
 	public boolean correctName(String s) {
