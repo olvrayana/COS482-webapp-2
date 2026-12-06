@@ -90,7 +90,7 @@ A estratégia abrangerá:
 
 | Integrante      | Atribuições e Responsabilidades                                                                                                                                                       |
 | :-------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Gabriella Lima  | Teste unitário da classe MoodleController; Teste manual da funcionalidade "submissão e correção de práticas" (TestLink: `docs/testlink-praticas-moodle.xml`); 1 Teste E2E (Selenium). |
+| Gabriella Lima  | `MoodleController` e fluxo de submissão e correção de práticas. Casos manuais no TestLink (`docs/testlink-praticas-moodle.xml`), testes unitários com Mockito, seis testes de integração, dois E2E funcionais e um teste de sistema de confidencialidade com Playwright. Técnicas funcional, estrutural (JaCoCo) e baseada em defeitos (PIT), avaliação ISO/IEC 25010:2023 das funcionalidades atendidas pelo controller e inspeção e correções com SonarQube. |
 | Beatriz Farias  | Teste unitário da classe AdminController; Teste manual da funcionalidade "modificar curso" (TestLink: `docs/testlink-modify-course.xml`); 1 Teste E2E (Selenium).                     |
 | Rayana Oliveira | Teste unitário da classe SignUpController; Teste manual da funcionalidade "cadastro de novo utilizador"; 1 Teste E2E (Selenium).                                                      |
 | Thomas Cardoso  | Teste unitário da classe UserService; Teste manual da funcionalidade "cadastro, perfil e exclusão de usuário" (TestLink: `docs/testlink-user-service.xml`); 1 Teste E2E (Selenium).   |

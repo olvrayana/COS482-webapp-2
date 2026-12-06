@@ -113,3 +113,30 @@ test('Moodle: professor altera a nota da Practice 1 e aluno consulta', async ({ 
     await expect(nota).toHaveValue('5.25');
   }
 });
+
+test('Moodle: confidencialidade impede acesso de outro aluno à entrega', async ({ page, browser, baseURL }, testInfo) => {
+  await abrirAvaliacao(page, 'student-5', 'pass-5');
+  const entregaPropria = pratica(page, 1).getByRole('link', { name: 'practice 1', exact: true });
+  const enderecoProtegido = await entregaPropria.getAttribute('href');
+  const arquivoProprio = await baixar(page, entregaPropria);
+  expect(arquivoProprio.toString('utf8')).toMatch(/^this is the practice 1 from student 5\r?\n?$/);
+  await page.screenshot({ path: testInfo.outputPath('confidencialidade-proprietario.png') });
+
+  const outroAluno = await browser.newContext({ baseURL, recordVideo: { dir: testInfo.outputPath('video-outro-aluno') } });
+  try {
+    const paginaOutroAluno = await outroAluno.newPage();
+    await abrirAvaliacao(paginaOutroAluno, 'amico', 'pass');
+    const entregaVisivel = pratica(paginaOutroAluno, 1).getByRole('link', { name: 'practice 1', exact: true });
+    await expect(entregaVisivel).toBeVisible();
+    expect(await entregaVisivel.getAttribute('href')).not.toBe(enderecoProtegido);
+    await expect(paginaOutroAluno.locator(`a[href="${enderecoProtegido}"]`)).toHaveCount(0);
+    await paginaOutroAluno.screenshot({ path: testInfo.outputPath('confidencialidade-outro-aluno.png') });
+
+    const resposta = await paginaOutroAluno.goto(new URL(enderecoProtegido!, page.url()).href);
+    expect(resposta).not.toBeNull();
+    expect(resposta!.headers()['content-disposition']).toBeUndefined();
+    expect(await resposta!.body()).toHaveLength(0);
+  } finally {
+    await outroAluno.close();
+  }
+});

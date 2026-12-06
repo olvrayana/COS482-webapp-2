@@ -15,6 +15,14 @@ painel ficam em [before-fix](../sonarqube-analysis/moodle-controller-issues/befo
 
 Os links de curso e download e os redirecionamentos do MVC usam GET.
 Os POSTs dos formulários e as chamadas REST têm rotas próprias.
+`moduleAction` concentra a ocorrência de S3752 que ficou fora desta
+etapa. Os templates HTML usam links GET para adicionar e excluir módulos,
+ações que alteram o estado da disciplina. A migração para POST exige
+alterar o mapeamento no controller, substituir os links por formulários
+nos templates e adaptar os testes para verificar o novo fluxo.
+A mudança ficou como melhoria futura para limitar o escopo da inspeção
+e reduzir o risco de regressões na gestão de módulos.
+
 `allCourses` continua criando registros iniciais ausentes durante o GET.
 A anotação explicita o acesso HTTP e o efeito colateral continua no método.
 As issues #13, #14 e #16, os casos de referências inexistentes e os

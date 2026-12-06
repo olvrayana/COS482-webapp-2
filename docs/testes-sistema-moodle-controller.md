@@ -1,11 +1,12 @@
 # Testes de sistema das práticas do Moodle
 
-Os dois cenários exercitam o AMICOurses no navegador, com os formulários,
-as sessões, a persistência e o armazenamento de arquivos da aplicação.
+O AMICOurses é exercitado no navegador por dois testes E2E funcionais
+e um teste de sistema não funcional de segurança, voltado à
+confidencialidade das entregas.
 O [spec Playwright](../playwright/tests/moodle-praticas.spec.ts) usa a
 configuração e o Page Object de login do grupo.
 
-## Cenários
+## Cenários funcionais
 
 | Cenário | Pré-condições da carga inicial | Passos e resultado esperado |
 | --- | --- | --- |
@@ -21,18 +22,21 @@ SHA-256 dos respectivos arquivos originais.
 ## Escopo
 
 Os seis [testes de integração](testes-integracao-moodle-controller.md)
-verificam as rotas com MockMvc e conferem efeitos no banco e no disco. Os
-dois E2E verificam os fluxos que as pessoas realizam na interface, incluindo
-navegação, formulários, download e troca de sessão.
+verificam as rotas com MockMvc e conferem efeitos no banco e no disco.
+Os dois E2E funcionais verificam o reenvio seguido do download e a alteração
+de uma nota existente seguida da consulta pelo aluno. O teste não funcional
+verifica a confidencialidade da entrega, comparando o download pelo
+proprietário com o acesso pela interface e a navegação direta em outra
+sessão de aluno.
 
-A suíte cobre reenvio com arquivo válido e alteração de nota existente.
-Primeira entrega, primeira correção, nota fora da faixa (issue #13),
-envio vazio (issue #14) e problemas na criação do registro inicial
-(issue #16) ficam fora desses dois cenários.
+Primeira entrega, primeira correção, nota fora da faixa (issue #13) e
+envio vazio (issue #14) ficam fora dos cenários funcionais. A seção de
+confidencialidade descreve a limitação de dados relacionada à issue #16.
 
 ## Execução
 
-A validação local usou Node.js 20.19.5, Playwright 1.65.1 e Chromium pelo
+A validação local anterior ao teste de confidencialidade usou Node.js
+20.19.5, Playwright 1.65.1 e Chromium pelo
 canal `chrome`, com o Chrome instalado. As configurações temporárias
 herdaram `testDir` e `video: 'on'` do grupo e ajustaram apenas o canal e a
 `baseURL`, para `http://127.0.0.1:8001` nos testes do Moodle e
@@ -57,10 +61,18 @@ node node_modules/playwright/cli.js test -c playwright.limpo.config.ts moodle-pr
 node node_modules/playwright/cli.js test -c playwright.suite.config.ts --workers=1 --output=registro-suite --reporter=line
 ```
 
-Com a configuração padrão e o servidor do grupo na porta 8000, os dois
-casos podem ser reproduzidos com `npm test -- moodle-praticas.spec.ts`.
+Com a configuração padrão e o servidor do grupo na porta 8000,
+`npm test -- moodle-praticas.spec.ts` executa os três testes do Moodle.
 
 ## Resultados e evidências
+
+A execução no GitHub Actions do commit `6800240`, após as correções do
+SonarQube e antes da inclusão do teste de confidencialidade, aprovou
+os **10 testes da suíte**, incluindo os dois E2E funcionais do Moodle,
+com o Chromium padrão e zero falhas.
+[Execução histórica do workflow E2E](https://github.com/olvrayana/COS482-webapp-2/actions/runs/47552873417)
+
+Resultados locais anteriores à inclusão do teste de confidencialidade:
 
 | Execução | Aprovados | Falhos |
 | --- | ---: | ---: |
@@ -80,3 +92,48 @@ casos podem ser reproduzidos com `npm test -- moodle-praticas.spec.ts`.
   [Vídeo do professor](evidencias/moodle/e2e/practice-1-professor.webm) ·
   [Captura do aluno](evidencias/moodle/e2e/practice-1-aluno.png) ·
   [Vídeo do aluno](evidencias/moodle/e2e/practice-1-aluno.webm)
+
+## Confidencialidade das entregas
+
+O teste não funcional usa duas contas de demonstração matriculadas em
+History of AI. `student-5` baixa sua entrega da Practice 1 pela interface,
+e o teste compara o texto baixado com o da carga inicial. Em outro
+contexto de navegador, `amico` vê o link da própria entrega e não vê o
+endereço da entrega de `student-5`. A navegação direta ao endereço
+protegido na sessão de `amico` deve retornar corpo vazio e nenhum
+cabeçalho de anexo. A verificação usa a resposta do navegador e segue o
+critério do teste de integração, que deixa o status HTTP livre.
+
+As duas entregas da Practice 1 já existem na carga inicial e o teste
+não altera arquivos nem notas. A carga não fornece uma segunda conta
+matriculada com registros nas duas práticas. Na instância descartável,
+a abertura da disciplina por `amico` usa a inicialização já existente
+para a Practice 2. Por isso, esta execução parte de um banco recém-carregado
+sem exclusões. A entrega protegida e a entrega própria usadas no cenário
+já existem e não são geradas pelo teste. A issue #16 continua relevante
+para bases em que foram excluídos registros.
+
+Na validação local, uma configuração temporária herdou a configuração do
+grupo e selecionou o canal Chrome instalado. O servidor rodou com H2
+em memória, na porta 8000, sobre uma cópia dos arquivos de demonstração.
+Os comandos, executados a partir de `playwright`, foram:
+
+```powershell
+node node_modules/playwright/cli.js test -c playwright.confidencialidade.config.ts moodle-praticas.spec.ts -g confidencialidade --output=conf-isolado --reporter=line
+node node_modules/playwright/cli.js test -c playwright.confidencialidade.config.ts moodle-praticas.spec.ts --workers=2 --output=conf-moodle --reporter=line
+node node_modules/playwright/cli.js test -c playwright.confidencialidade.config.ts --workers=2 --output=conf-suite --reporter=line
+```
+
+| Execução local após incluir o teste de segurança | Aprovados | Falhos |
+| --- | ---: | ---: |
+| Confidencialidade, isolado | 1 | 0 |
+| Dois E2E funcionais e um teste de confidencialidade | 3 | 0 |
+| Suíte Playwright completa, execução local | 11 | 0 |
+
+O proprietário recebeu o conteúdo esperado. A outra sessão não exibiu
+o link protegido e recebeu resposta sem corpo e sem cabeçalho de anexo
+ao navegar diretamente para o recurso. Os arquivos originais conservaram
+os mesmos hashes após a execução.
+
+- Sessão do proprietário — [captura](evidencias/moodle/e2e/confidencialidade-proprietario.png) e [vídeo](evidencias/moodle/e2e/confidencialidade-proprietario.webm).
+- Sessão do outro aluno — [captura](evidencias/moodle/e2e/confidencialidade-outro-aluno.png) e [vídeo](evidencias/moodle/e2e/confidencialidade-outro-aluno.webm).
