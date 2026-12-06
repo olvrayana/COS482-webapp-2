@@ -130,6 +130,11 @@ node node_modules/playwright/cli.js test -c playwright.confidencialidade.config.
 | Dois E2E funcionais e um teste de confidencialidade | 3 | 0 |
 | Suíte Playwright completa, execução local | 11 | 0 |
 
+No commit `ec72ac6` da `master`, os **11 testes Playwright passaram
+no GitHub Actions**, incluindo os dois E2E funcionais do Moodle e o
+teste de confidencialidade, com zero falhas.
+[Execução Playwright na master](https://github.com/olvrayana/COS482-webapp-2/actions/runs/47685368212)
+
 O proprietário recebeu o conteúdo esperado. A outra sessão não exibiu
 o link protegido e recebeu resposta sem corpo e sem cabeçalho de anexo
 ao navegar diretamente para o recurso. Os arquivos originais conservaram

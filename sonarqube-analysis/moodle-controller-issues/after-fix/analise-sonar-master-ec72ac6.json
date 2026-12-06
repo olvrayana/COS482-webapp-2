@@ -1,0 +1,179 @@
+﻿{
+    "projectKey":  "qualidade-software-grupo3_cos482-webapp-2",
+    "branch":  "master",
+    "scope":  "overall code, unresolved issues",
+    "componentKey":  "qualidade-software-grupo3_cos482-webapp-2:src/main/java/com/example/demo/controllers/MoodleController.java",
+    "analysis":  {
+                     "key":  "7210a6f2-d719-4eeb-b67a-69fbf460be9e",
+                     "date":  "2026-12-06T18:28:31+0000",
+                     "events":  [
+                                    {
+                                        "key":  "AaJMniTznnxvcmdSUwiv",
+                                        "category":  "VERSION",
+                                        "name":  "0.0.1-SNAPSHOT"
+                                    },
+                                    {
+                                        "key":  "AaJMniTynnxvcmdSUwiu",
+                                        "category":  "QUALITY_GATE",
+                                        "name":  "Green (was Red)",
+                                        "description":  ""
+                                    }
+                                ],
+                     "projectVersion":  "0.0.1-SNAPSHOT",
+                     "manualNewCodePeriodBaseline":  false,
+                     "revision":  "ec72ac642b896b885dd8dcc09a9cdb8fe27a43c8",
+                     "relativePathFromScmRoot":  "AMICOServer"
+                 },
+    "qualityGate":  {
+                        "status":  "OK",
+                        "conditions":  [
+                                           {
+                                               "status":  "OK",
+                                               "metricKey":  "new_reliability_rating",
+                                               "comparator":  "GT",
+                                               "periodIndex":  1,
+                                               "errorThreshold":  "1",
+                                               "actualValue":  "1"
+                                           },
+                                           {
+                                               "status":  "OK",
+                                               "metricKey":  "new_security_rating",
+                                               "comparator":  "GT",
+                                               "periodIndex":  1,
+                                               "errorThreshold":  "1",
+                                               "actualValue":  "1"
+                                           },
+                                           {
+                                               "status":  "OK",
+                                               "metricKey":  "new_maintainability_rating",
+                                               "comparator":  "GT",
+                                               "periodIndex":  1,
+                                               "errorThreshold":  "1",
+                                               "actualValue":  "1"
+                                           },
+                                           {
+                                               "status":  "OK",
+                                               "metricKey":  "new_coverage",
+                                               "comparator":  "LT",
+                                               "periodIndex":  1,
+                                               "errorThreshold":  "80",
+                                               "actualValue":  "83.6"
+                                           },
+                                           {
+                                               "status":  "OK",
+                                               "metricKey":  "new_duplicated_lines_density",
+                                               "comparator":  "GT",
+                                               "periodIndex":  1,
+                                               "errorThreshold":  "3",
+                                               "actualValue":  "0.0"
+                                           },
+                                           {
+                                               "status":  "OK",
+                                               "metricKey":  "new_security_hotspots_reviewed",
+                                               "comparator":  "LT",
+                                               "periodIndex":  1,
+                                               "errorThreshold":  "100",
+                                               "actualValue":  "100.0"
+                                           }
+                                       ],
+                        "periods":  [
+                                        {
+                                            "index":  1,
+                                            "mode":  "previous_version",
+                                            "date":  "2026-11-24T01:42:29+0000"
+                                        }
+                                    ],
+                        "ignoredConditions":  false
+                    },
+    "openIssues":  {
+                       "total":  1,
+                       "p":  1,
+                       "ps":  100,
+                       "paging":  {
+                                      "pageIndex":  1,
+                                      "pageSize":  100,
+                                      "total":  1
+                                  },
+                       "effortTotal":  5,
+                       "debtTotal":  5,
+                       "issues":  [
+                                      {
+                                          "key":  "AaILOJmvpWQxsZ0GBIXW",
+                                          "rule":  "java:S3752",
+                                          "severity":  "MINOR",
+                                          "component":  "qualidade-software-grupo3_cos482-webapp-2:src/main/java/com/example/demo/controllers/MoodleController.java",
+                                          "project":  "qualidade-software-grupo3_cos482-webapp-2",
+                                          "line":  164,
+                                          "hash":  "d28cc4cd6e0bcfa0b029e6853fc5d691",
+                                          "textRange":  {
+                                                            "startLine":  164,
+                                                            "endLine":  164,
+                                                            "startOffset":  2,
+                                                            "endOffset":  16
+                                                        },
+                                          "flows":  [
+
+                                                    ],
+                                          "status":  "OPEN",
+                                          "message":  "Explicitly specify the HTTP methods this endpoint accepts.",
+                                          "effort":  "5min",
+                                          "debt":  "5min",
+                                          "tags":  [
+                                                       "cwe",
+                                                       "former-hotspot",
+                                                       "spring"
+                                                   ],
+                                          "creationDate":  "2019-05-08T09:47:53+0000",
+                                          "updateDate":  "2026-11-24T01:42:29+0000",
+                                          "type":  "VULNERABILITY",
+                                          "organization":  "qualidade-software-grupo3",
+                                          "cleanCodeAttribute":  "COMPLETE",
+                                          "cleanCodeAttributeCategory":  "INTENTIONAL",
+                                          "impacts":  [
+                                                          {
+                                                              "softwareQuality":  "SECURITY",
+                                                              "severity":  "LOW"
+                                                          }
+                                                      ],
+                                          "issueStatus":  "OPEN",
+                                          "projectName":  "AMICOServer",
+                                          "internalTags":  [
+
+                                                           ],
+                                          "lastChangeAnalysisUuid":  "7210a6f2-d719-4eeb-b67a-69fbf460be9e",
+                                          "lastChangeSource":  "ANALYSIS",
+                                          "producer":  "SCANNER"
+                                      }
+                                  ],
+                       "components":  [
+                                          {
+                                              "organization":  "qualidade-software-grupo3",
+                                              "key":  "qualidade-software-grupo3_cos482-webapp-2",
+                                              "uuid":  "AaILHkKDqFev35dkddSB",
+                                              "enabled":  true,
+                                              "qualifier":  "TRK",
+                                              "name":  "AMICOServer",
+                                              "longName":  "AMICOServer"
+                                          },
+                                          {
+                                              "organization":  "qualidade-software-grupo3",
+                                              "key":  "qualidade-software-grupo3_cos482-webapp-2:src/main/java/com/example/demo/controllers/MoodleController.java",
+                                              "uuid":  "AaILOJaPpWQxsZ0GBIVS",
+                                              "enabled":  true,
+                                              "qualifier":  "FIL",
+                                              "name":  "MoodleController.java",
+                                              "longName":  "src/main/java/com/example/demo/controllers/MoodleController.java",
+                                              "path":  "src/main/java/com/example/demo/controllers/MoodleController.java"
+                                          }
+                                      ],
+                       "organizations":  [
+                                             {
+                                                 "key":  "qualidade-software-grupo3",
+                                                 "name":  "qualidade-software-grupo3"
+                                             }
+                                         ],
+                       "facets":  [
+
+                                  ]
+                   }
+}
