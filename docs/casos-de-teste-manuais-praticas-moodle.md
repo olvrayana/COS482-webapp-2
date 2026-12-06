@@ -333,9 +333,11 @@ estão em `docs/evidencias/moodle/evidencias-curl.md`.
 | Prática marcada como entregue com arquivo vazio     | CT-11        | Alta                         |
 | Erro 400 sem mensagem amigável na conversão de nota | CT-10        | Baixa (passou, com ressalva) |
 
-Issues abertas: nota sem faixa (#13), entrega vazia (#14), `count()` como
-ID (#16), curso inexistente (#10). Sem issue aberta: disciplina inexistente
-(500) e download bloqueado com 200 vazio.
+As issues do Moodle registram nota sem faixa (#13), entrega vazia (#14) e
+`count()` como ID (#16). Os NPEs de curso e disciplina inexistentes em
+`MoodleController.allCourses` e o download bloqueado com 200 vazio estão
+documentados neste relatório. A issue #10 descreve o erro análogo na página
+pública `/course/{internalName}`, em `CourseInformationController.course`.
 
 ### Reprodução dos NPEs no sistema em execução
 
@@ -345,7 +347,7 @@ diretas com `curl` (login por cookie de sessão):
 
 | Cenário                | Requisição                                                                  | Resultado real     | Conclusão                                                                                                                                                                            |
 | ---------------------- | --------------------------------------------------------------------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Curso inexistente      | `GET /moodle/curso-que-nao-existe/history-of-ai` (logado)                   | HTTP 500           | Confirmado: NPE ocorre em execução. Evidência: ![erro 500](evidencias/moodle/imgqoserro500.png). Defeito também reportado na issue #10 do repositório (página de curso inexistente). |
+| Curso inexistente      | `GET /moodle/curso-que-nao-existe/history-of-ai` (logado)                   | HTTP 500           | NPE reproduzido em `MoodleController.allCourses`. Evidência: ![erro 500](evidencias/moodle/imgqoserro500.png). |
 | Disciplina inexistente | `GET /moodle/introduction-to-ai/disciplina-inexistente` (logado e inscrito) | HTTP 500           | Confirmado: NPE ocorre em execução. Mesma evidência.                                                                                                                                 |
 | Upload anônimo         | `POST /moodle/upload/studyItem/...` (anônimo)                               | HTTP 302 -> /login | Diferente do previsto: a segurança do Spring intercepta antes do controller; o NPE é latente (fragilidade), não ativo.                                                               |
 

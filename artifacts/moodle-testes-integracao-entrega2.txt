@@ -1,0 +1,46 @@
+COS482 — Evidências dos testes de integração do MoodleController
+Execuções locais em 05/12/2026 sobre b8a59a7 com a nova classe de teste.
+Java 8, Maven 3.5.2, JUnit Jupiter, Spring Boot, MockMvc e H2.
+SHA-256 de MoodleControllerIntegrationTest.java: 89D5F95AF301AD113E79F5D2AF71D50A1138B18971DC650C03E72A383922DD47
+
+Totais extraídos do Surefire e status do Maven
+Individual: aluno envia e baixa — Tests run: 1, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+Individual: professor corrige — Tests run: 1, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+Individual: outro aluno não baixa — Tests run: 1, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+Individual: professor envia material — Tests run: 1, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+Individual: professor adiciona módulo — Tests run: 1, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+Individual: professor exclui atividade — Tests run: 1, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+Integração + unitários do Moodle — Tests run: 49, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+Suite padrão (verify) — Tests run: 185, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+Integração em ordem alternativa (semente 582) — Tests run: 6, Failures: 0, Errors: 0, Skipped: 0; BUILD SUCCESS
+
+Ordem padrão:
+professorAdicionaModuloEPersisteNovoTotal
+professorCorrigeEntregaEPreservaVinculos
+professorEnviaMaterialEAlunoBaixaConteudo
+alunoEnviaEBaixaPropriaEntrega
+outroAlunoMatriculadoNaoRecebeArquivoDaEntrega
+professorExcluiAtividadeComEntregasEPreservaOutraAtividade
+
+Ordem alternativa:
+professorCorrigeEntregaEPreservaVinculos
+outroAlunoMatriculadoNaoRecebeArquivoDaEntrega
+alunoEnviaEBaixaPropriaEntrega
+professorAdicionaModuloEPersisteNovoTotal
+professorEnviaMaterialEAlunoBaixaConteudo
+professorExcluiAtividadeComEntregasEPreservaOutraAtividade
+
+Limpeza no banco (operações DELETE no log da execução conjunta):
+practices = 6
+study_items = 6
+subjects = 6
+courses = 6
+users = 11
+users_inscribed_courses = 11
+subjects_teachers = 6
+Conferência por hash após as execuções: zero diferenças nos arquivos de files/documents.
+
+Diagnóstico anterior à execução final:
+Identificador praticas com acento (práticas-moodle): o filtro rejeitou a URL codificada antes do handler.
+Exceção registrada: org.springframework.security.web.firewall.RequestRejectedException.
+Os cenários finais usam o identificador ASCII praticas-moodle com o mesmo nome de exibição.
