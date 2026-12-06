@@ -63,7 +63,7 @@ Medição com **JaCoCo 0.8.11** (`BRANCH` = cobertura de desvios, usada como apr
 
 > **Meta (>= 80% todas-arestas):** superada com **100% (22/22 arestas)**.
 
-Print: [cobertura JaCoCo da classe](entrega2/course-information/jacoco-cobertura-classe.png).
+Prints: [cobertura JaCoCo da classe](entrega2/course-information/jacoco-cobertura-classe.png) e [cobertura por linha](entrega2/course-information/jacoco-cobertura-linhas.png).
 
 ### 3.2 Arestas que exigiram casos específicos
 
