@@ -70,6 +70,8 @@ A medição estrutural foi executada com **JaCoCo 0.8.11** (`BRANCH` = cobertura
 | **Total `UserService`** | **55** | **85/92 (92,39%)** | **92/92 (100,00%)** | **93/111 (83,78%)** | **111/111 (100,00%)** |
 
 > **Meta mínima (>= 80% todas-arestas):** superada com **100,00% (92/92 arestas)** e **100,00% de instruções (512/512)**.
+>
+> **Atualização pós-inspeção SonarQube (`ecd6c6a`):** com a correção do `javabugs:S2259` (`s1 != null && s1.equals(s2)` em `passwordMatch`, acompanhada do caso `passwordMatch(null, null)`) e da injeção por método `configureDependencies` (`java:S6813`), o SonarQube Cloud / JaCoCo na branch `master` confirmou **100,00% de cobertura** com **94/94 desvios (arestas)** e **115/115 linhas** cobertas.
 
 ### 3.2 Arestas Descobertas e Testes Estruturais Adicionados
 
