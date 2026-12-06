@@ -7,12 +7,10 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 
 import javax.mail.internet.AddressException;
 import javax.mail.internet.InternetAddress;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -33,12 +31,16 @@ public class UserService {
 	int MAXLENGTHINTERESTS = 50;
 	int MAXLENGTHURL = 80;
 
-	@Autowired
-	UserRepository userRepository;
-	@Autowired
-	PracticesRepository practicesRepository;
-	@Autowired
-	private PracticesService practicesService;
+	private final UserRepository userRepository;
+	private final PracticesRepository practicesRepository;
+	private final PracticesService practicesService;
+
+	public UserService(UserRepository userRepository, PracticesRepository practicesRepository,
+			PracticesService practicesService) {
+		this.userRepository = userRepository;
+		this.practicesRepository = practicesRepository;
+		this.practicesService = practicesService;
+	}
 
 	public User checkUser(String username, String password, String repeatPassword, String userMail, boolean admin) {
 		if (passwordMatch(password, repeatPassword) && correctName(username) && isValidEmailAddress(userMail)
@@ -152,7 +154,7 @@ public class UserService {
 	}
 
 	public boolean passwordMatch(String s1, String s2) {
-		return (Objects.equals(s1, s2) && s1.length() > 7 && s1.length() < 15);
+		return (s1 != null && s1.equals(s2) && s1.length() > 7 && s1.length() < 15);
 	}
 
 	public boolean correctName(String s) {

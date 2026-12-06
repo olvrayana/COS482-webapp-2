@@ -112,6 +112,7 @@ public class UserServiceTest {
 		assertFalse(userService.passwordMatch("123456789012345", "123456789012345"));
 		assertFalse(userService.passwordMatch(null, "12345678"));
 		assertFalse(userService.passwordMatch("12345678", null));
+		assertFalse(userService.passwordMatch(null, null));
 	}
 
 	// --- correctName (Particionamento de Equivalência + Análise de Valor Limite) ---
