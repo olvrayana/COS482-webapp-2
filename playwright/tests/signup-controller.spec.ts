@@ -9,7 +9,7 @@ function generateUniqueUsername(prefix: string): string {
   return `${prefix}_${suffix}`;
 }
 
-test.describe('SignUpController - Testes de Sistema / E2E (Rayana Oliveira)', () => {
+test.describe('SignUpController - Testes de Sistema / E2E', () => {
   let journey: UserJourneyPage;
   let createdInternalName: string | null = null;
 
@@ -32,7 +32,7 @@ test.describe('SignUpController - Testes de Sistema / E2E (Rayana Oliveira)', ()
     }
   });
 
-  test('deve cadastrar novo usuário válido e permitir login (Rayana Oliveira)', async ({ page }) => {
+  test('deve cadastrar novo usuário válido e permitir login', async ({ page }) => {
     const username = generateUniqueUsername('su_ok');
     const internalName = username.toLowerCase();
     const email = `${internalName}@ufrj.br`;
@@ -50,7 +50,7 @@ test.describe('SignUpController - Testes de Sistema / E2E (Rayana Oliveira)', ()
     await journey.login(username, PASSWORD);
   });
 
-  test('deve recusar cadastro com senhas divergentes (Rayana Oliveira)', async ({ page, request }) => {
+  test('deve recusar cadastro com senhas divergentes', async ({ page, request }) => {
     const username = generateUniqueUsername('su_pw');
     const email = `${username.toLowerCase()}@ufrj.br`;
 
@@ -73,7 +73,7 @@ test.describe('SignUpController - Testes de Sistema / E2E (Rayana Oliveira)', ()
     expect(loginCheck.status()).toBe(401);
   });
 
-  test('deve recusar cadastro com e-mail inválido (Rayana Oliveira)', async ({ page, request }) => {
+  test('deve recusar cadastro com e-mail inválido', async ({ page, request }) => {
     const username = generateUniqueUsername('su_em');
 
     await journey.goToSignUp();
@@ -95,7 +95,7 @@ test.describe('SignUpController - Testes de Sistema / E2E (Rayana Oliveira)', ()
     expect(loginCheck.status()).toBe(401);
   });
 
-  test('deve recusar cadastro com username já existente (Rayana Oliveira)', async ({ page }) => {
+  test('deve recusar cadastro com username já existente', async ({ page }) => {
     const uniqueEmail = `${generateUniqueUsername('su_dup').toLowerCase()}@ufrj.br`;
 
     await journey.goToSignUp();
@@ -106,6 +106,7 @@ test.describe('SignUpController - Testes de Sistema / E2E (Rayana Oliveira)', ()
       repeatPassword: PASSWORD,
     });
 
+    await expect(page.getByText('There is another user with that username., try again')).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Sign Up Now' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Login Now' })).toHaveCount(0);
   });
