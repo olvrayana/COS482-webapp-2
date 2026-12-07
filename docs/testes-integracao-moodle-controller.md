@@ -31,3 +31,6 @@ Os 43 unitários chamam os handlers diretamente e simulam serviços, sessão e r
 A primeira execução reproduziu uma rejeição real do filtro de segurança com o identificador `práticas-moodle` codificado na URL. O cadastro normal permite esse valor: [a criação de disciplina](../AMICOServer/src/main/java/com/example/demo/controllers/SubjectListController.java#L125) recebe o nome, e [a formação do identificador](../AMICOServer/src/main/java/com/example/demo/subject/Subject.java#L159) troca espaços por hífens e preserva acentos. [O link da interface](../AMICOServer/src/main/resources/templates/HTML/StudentCourses/student-course-overview.html#L61) insere esse identificador na rota Moodle. Portanto, a fixture expôs uma combinação que a aplicação pode gerar. A rejeição foi observada via MockMvc, antes do handler. O percurso em navegador não foi reproduzido. Os seis casos finais usam um identificador ASCII para testar as operações aprovadas.
 
 [Evidências compactas das execuções](../artifacts/moodle-testes-integracao-entrega2.txt) · [Código da suíte](../AMICOServer/src/test/java/com/example/demo/controllers/MoodleControllerIntegrationTest.java)
+
+O [CI Maven na master](https://github.com/olvrayana/COS482-webapp-2/actions/runs/47685368402)
+executou 185 testes na revisão `ec72ac6`, todos aprovados.

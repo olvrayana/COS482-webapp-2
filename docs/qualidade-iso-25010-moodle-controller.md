@@ -47,6 +47,9 @@ avaliação da implementação atual aparece nas evidências de cada requisito.
 
 ## 4. Requisitos verificáveis das características críticas
 
+Os critérios abaixo são propostas para verificar a qualidade esperada.
+A seção de evidências indica quais verificações já foram executadas.
+
 Os cenários usam uma disciplina com pelo menos dois módulos, dois
 itens ou atividades distinguíveis e entregas de dois alunos matriculados.
 As verificações de acesso incluem também um aluno não matriculado, um
@@ -65,7 +68,9 @@ aplicável, o estado persistido com o resultado esperado.
 
 ## 5. Evidências existentes e lacunas
 
-| Requisito | Evidência já obtida | O que ainda falta verificar |
+Os cenários não contemplados representam possibilidades de ampliação futura da suíte de testes.
+
+| Requisito | Evidência já obtida | Cenários não contemplados pelos testes atuais |
 | --- | --- | --- |
 | **AF-01** | A integração verifica a publicação no módulo correto e o download de material pelo aluno, com os mesmos bytes. Também verifica envio e download de uma entrega partindo de um registro preparado. O E2E da Practice 2 compara byte a byte o arquivo reenviado após recarregar a página. | Publicação e download de material pelo navegador e o fluxo completo de primeira entrega pela interface, desde a criação do registro inicial. |
 | **AF-02** | A integração recarrega do banco a nota e o estado corrigido. No E2E da Practice 1, o professor altera a nota de 5,25 para 8,5 e o aluno vê 8,5 na atividade em uma sessão independente. | A publicação da primeira nota ao aluno pela interface. |

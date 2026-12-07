@@ -18,11 +18,17 @@ A complexidade ciclomática inicial da classe foi **85**, medida pelo PMD e regi
 
 ## Técnicas e uso do Mockito
 
-- **Funcional.** A **análise de valor-limite** verifica as notas 0 e 10, extremos aceitos pelo formulário. A nota 8,5 é um valor interno. A nota inicial é 7, para que atribuir zero também exija uma alteração observável. No **particionamento de equivalência**, um professor inscrito sem vínculo docente e um professor autorizado representam grupos distintos para a gestão de módulos, com resultados esperados de recusa e permissão.
+- **Funcional.** A análise de valor-limite verifica a aceitação de 0 e 10, extremos da faixa válida definida pela interface. A nota 8,5 representa o interior da faixa, e a nota inicial 7 torna observável a alteração para zero. A suíte não verifica a rejeição de valores fora da faixa, pois o servidor não valida esses limites, conforme a [issue #13 da Entrega 1](https://github.com/olvrayana/COS482-webapp-2/issues/13).
 - Na [integração](testes-integracao-moodle-controller.md), a técnica funcional orienta a verificação de que o dono recebe os bytes da entrega e outro aluno matriculado tem o acesso bloqueado. Nos [testes de sistema](testes-sistema-moodle-controller.md), os cenários verificam o reenvio seguido do download e a alteração de nota pelo professor seguida da consulta pelo aluno, ambos pela interface.
 - **Estrutural.** O JaCoCo orientou o teste de download de entrega por professor. Esse cenário percorre a saída que dispensa a checagem de propriedade do aluno. O upload de material vazio exercita a guarda antes de chamar o serviço.
 - **Baseada em defeitos.** Os sobreviventes no PIT mostraram que a suíte não observava os vínculos da entidade enviada a `save` nem todos os cabeçalhos de download. O captor e as novas asserções passaram a observar esses efeitos. Duas práticas no modelo também exercitam a atualização do índice que a fixture com uma prática não observava.
 - **Isolamento.** Mockito simula sessão, serviços e repositórios. As entidades são reais para inspecionar mudanças de estado. Os downloads leem arquivos em `@TempDir`, com caminho fornecido pelo serviço simulado. Foram removidos dois mocks de repositórios sem uso e os stubs de lookup que o fluxo de nota não consulta. A reflexão chama diretamente os handlers privados, deixando binding e filtros fora do teste unitário.
+
+### Seleção dos cenários
+
+Pela técnica funcional, o particionamento de equivalência distinguiu perfis, matrícula e vínculo docente. Os testes verificam, por exemplo, a recusa de adicionar módulo sem vínculo docente e de enviar uma entrega sem matrícula. Na correção, verificam a alteração da nota pelo professor e sua preservação na tentativa do aluno. No download, cobrem a entrega própria e a alheia. No envio, a presença de outra entrega permite conferir que somente a selecionada muda. Nome vazio, opção de módulo inválida e IDs inexistentes exercitam recusas ou ausência de efeito.
+
+A análise estrutural orientou a inclusão do download pelo professor e do caso de material sem arquivo. A análise de mutantes sobreviventes orientou asserções sobre os vínculos da entrega criada e os cabeçalhos do download. A ampliação encerrou com 43 testes e 88,96% de branches após verificar os fluxos prioritários e atingir as duas metas de 80%. Os 17 branches restantes seguem sem cobertura.
 
 ## Interface, caracterizações e defeitos conhecidos
 
@@ -32,9 +38,7 @@ A complexidade ciclomática inicial da classe foi **85**, medida pelo PMD e regi
 
 ## Medição
 
-As tabelas registram as medições até a conclusão da etapa unitária. A
-[medição posterior às correções do SonarQube](inspecao-moodle-controller.md#regressão)
-registra 137/154 branches (88,96%) e 85/87 mutantes mortos (97,70%).
+As tabelas comparam a linha de base, a conclusão da etapa unitária e a [medição final após as correções do SonarQube](inspecao-moodle-controller.md#regressão).
 
 Java 8, Maven 3.5.2, JaCoCo 0.8.11 e PIT 1.15.0 com plugin Jupiter 1.2.1 e operadores padrão. As execuções usaram cópias temporárias independentes, com `$m` apontando para o Maven do Wrapper e `$cache` para o repositório Maven local já abastecido.
 
@@ -46,22 +50,23 @@ Java 8, Maven 3.5.2, JaCoCo 0.8.11 e PIT 1.15.0 com plugin Jupiter 1.2.1 e opera
 & $m -o -B "-Dmaven.repo.local=$cache" verify
 ```
 
-| Indicador | Entrega 1 | Versão de 44 testes | Conclusão da etapa unitária (antes do SonarQube) |
+| Indicador | Linha de base | Conclusão da etapa unitária | Após o SonarQube |
 |---|---:|---:|---:|
-| Linhas | 190/194 · 97,94% | 192/194 · 98,97% | **190/194 · 97,94%** |
-| Instruções | 919/929 · 98,92% | 924/929 · 99,46% | **919/929 · 98,92%** |
+| Linhas | 190/194 · 97,94% | 190/194 · 97,94% | **200/204 · 98,04%** |
+| Instruções | 919/929 · 98,92% | 919/929 · 98,92% | **948/958 · 98,96%** |
 | Branches | 118/154 · 76,62% | 137/154 · 88,96% | **137/154 · 88,96%** |
 
-O JaCoCo registra 26/26 branches em `allCourses`, 17/20 em `moduleAction`, 10/12 em `uploadStudyItem`, 27/28 em `getStudyItemFile`, 12/14 em `modifyStudyItem`, 16/20 em `updateCalificationPractice` e 29/34 em `modifyPractice`. As quatro linhas sem cobertura ficam nos blocos de tratamento de I/O dos dois uploads. A retirada do teste de falha em `modifyPractice` reduziu a cobertura de linhas e instruções, sem efeito nos contadores de branches.
+Na conclusão da etapa unitária, o JaCoCo registrou 26/26 branches em `allCourses`, 17/20 em `moduleAction`, 10/12 em `uploadStudyItem`, 27/28 em `getStudyItemFile`, 12/14 em `modifyStudyItem`, 16/20 em `updateCalificationPractice` e 29/34 em `modifyPractice`. Nessa medição anterior às correções do SonarQube, as quatro linhas sem cobertura ficam nos blocos de tratamento de I/O dos dois uploads.
 
-| Indicador | Entrega 1 | Versão de 44 testes | Conclusão da etapa unitária (antes do SonarQube) |
+| Indicador | Linha de base | Conclusão da etapa unitária | Após o SonarQube |
 |---|---:|---:|---:|
-| Testes do Moodle aprovados | 29 | 44 | **43** |
-| Suíte padrão aprovada | 145 | 160 | **159** |
-| Mutantes gerados / mortos | 94 / 80 | 94 / 92 | **94 / 92** |
-| Sobreviventes / sem cobertura | 12 / 2 | 1 / 1 | **0 / 2** |
-| Escore de mutação | 85,11% | 97,87% | **97,87%** |
+| Testes do Moodle aprovados | 29 | 43 | **43** |
+| Mutantes gerados / mortos | 94 / 80 | 94 / 92 | **87 / 85** |
+| Sobreviventes / sem cobertura | 12 / 2 | 0 / 2 | **0 / 2** |
+| Escore de mutação | 85,11% | 97,87% | **97,70%** |
 
 Na conclusão da etapa unitária, as duas execuções terminaram sem falhas, erros ou casos ignorados. O `verify` reproduziu os contadores JaCoCo da classe. As duas metas de 80% foram atingidas. Os dois mutantes sem cobertura removem os `println` dos tratamentos de I/O de `uploadStudyItem` (linha 213) e `modifyPractice` (linha 424). A força dos testes foi 100% (92/92 mutantes alcançados).
+
+Após as correções do SonarQube, as alterações de produção mudaram o conjunto de mutantes de 94 para 87. O escore passou de 97,87% para 97,70%, com zero sobreviventes e dois sem cobertura nas duas medições. A cobertura de mutação do PIT, expressa aqui como escore, divide os mutantes mortos pelo total gerado. A força dos testes considera somente os cobertos e permaneceu em 100% (92/92 antes e 85/85 depois).
 
 [Evidência da Entrega 1](../artifacts/baseline-moodle-entrega2-323d460.zip) · [Evidência da conclusão da etapa unitária](../artifacts/moodle-testes-unitarios-entrega2-final.zip). Os ZIPs incluem os relatórios JaCoCo e PIT da classe, os resultados Surefire do Moodle e um resumo da execução. Os ZIPs intermediários e os logs brutos ficam locais.

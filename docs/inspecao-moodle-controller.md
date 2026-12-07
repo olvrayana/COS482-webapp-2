@@ -7,7 +7,7 @@ Java daquela revisão e o arquivo anterior à correção em `testes-moodle`
 registrou 14 ocorrências abertas. Os JSONs originais e as capturas do
 painel ficam em [before-fix](../sonarqube-analysis/moodle-controller-issues/before-fix/).
 
-| Regra | Referência inicial | Antes | Depois no código local |
+| Regra | Referência inicial | Antes | Correção implementada |
 | --- | --- | --- | --- |
 | `java:S2095` | 2 bugs, Blocker. Confiabilidade bloqueadora. `getStudyItemFile`, linhas 262 e 280. | `FileCopyUtils.copy(Files.newInputStream(filePath), res.getOutputStream())` abria a entrada antes de obter a saída. Se a segunda operação falhasse, o utilitário de cópia nem chegaria a ser chamado. | `try (InputStream input = Files.newInputStream(filePath))` garante o fechamento da entrada. `StreamUtils.copy(input, res.getOutputStream())` copia os bytes e mantém a saída sob gestão do contêiner. Os dois fluxos preservam cabeçalhos e condições de acesso. |
 | `java:S6813` | 9 code smells, Major. Confiabilidade e manutenibilidade médias. Linhas 48, 50, 52, 54, 56, 60, 62, 64 e 67. | Nove campos com `@Autowired`. | O único construtor recebe as sete dependências efetivamente usadas e inicializa os campos `final`. `UserRepository` e `SubjectRepository` só apareciam na declaração e no import. |
@@ -63,6 +63,9 @@ permanece como evidência histórica daquele escopo.
 
 ## Regressão
 
+A coluna «Após a correção» registra a medição posterior às correções do
+SonarQube e anterior à inclusão do teste de confidencialidade.
+
 As medições usam Java 8, Maven 3.5.2, JaCoCo 0.8.11, PIT 1.15.0 e o
 plugin PIT para JUnit 5 na versão 1.2.1. Nenhum operador de mutação foi
 personalizado. A cobertura antes do `verify` veio de
@@ -75,9 +78,7 @@ foi acrescentada depois daquela medição.
 | --- | ---: | ---: |
 | Unitários do Moodle | 43 | 43 aprovados |
 | Integração do Moodle | 6 | 6 aprovados |
-| Testes executados pelo `verify` | — | 185 aprovados |
 | Dois E2E do Moodle | 2 | 2 aprovados |
-| Suíte Playwright completa | 10 no GitHub Actions | 10 aprovados localmente |
 | Linhas, JaCoCo unitário | 190/194 (97,94%) | 200/204 (98,04%) |
 | Instruções, JaCoCo unitário | 919/929 (98,92%) | 948/958 (98,96%) |
 | Branches, JaCoCo unitário | 137/154 (88,96%) | 137/154 (88,96%) |
@@ -96,10 +97,9 @@ ignorados. A sessão inicial terminou após a geração do relatório JaCoCo,
 antes de registrar o encerramento do Maven. O empacotamento foi retomado
 separadamente com `verify -DskipTests`, usando a mesma árvore compilada.
 No GitHub Actions, o `sh mvnw -B verify` completo de `6800240`
-terminou com `BUILD SUCCESS` e os mesmos 185 aprovados.
-Após a integração, o [CI Maven da master](https://github.com/olvrayana/COS482-webapp-2/actions/runs/47685368402)
-também terminou com `BUILD SUCCESS`, com 185 testes aprovados e zero
-falhas, erros ou ignorados.
+terminou com `BUILD SUCCESS`, assim como o
+[CI Maven da master](https://github.com/olvrayana/COS482-webapp-2/actions/runs/47685368402)
+e o [CI Maven de `fee5ee7`](https://github.com/olvrayana/COS482-webapp-2/actions/runs/47730959687).
 
 O Playwright usou o canal Chrome instalado em Windows, o servidor
 empacotado na porta 8000, H2 em memória e uma cópia dos arquivos de
@@ -107,7 +107,6 @@ demonstração. A configuração temporária só selecionou o navegador.
 Após os testes, o SHA-256 do arquivo original da Practice 2 na cópia
 descartável coincidiu com o do arquivo do projeto.
 O [workflow E2E da correção](https://github.com/olvrayana/COS482-webapp-2/actions/runs/47552873417)
-também passou com 10 testes, usando o Chromium padrão do grupo.
-Após a inclusão do teste de confidencialidade, o
-[workflow E2E da master](https://github.com/olvrayana/COS482-webapp-2/actions/runs/47685368212)
-aprovou os 11 testes da suíte em `ec72ac6`.
+passou com o Chromium padrão do grupo. Também passaram as execuções
+posteriores da [master em `ec72ac6`](https://github.com/olvrayana/COS482-webapp-2/actions/runs/47685368212)
+e de [`fee5ee7`](https://github.com/olvrayana/COS482-webapp-2/actions/runs/47730959775).
